@@ -1,0 +1,23 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: lobbies-route
+              uri: ${LOBBIES_ROUTE_URI:http://lobby-service:8081}
+              predicates:
+                - Path=/lobbies/**
+              filters:
+                - RewritePath=/lobbies/(?<segment>.*), /api/lobbies/${segment}
+                - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      access: "ALL"
