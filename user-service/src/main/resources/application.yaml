@@ -1,0 +1,15 @@
+spring:
+    application:
+        name: user-service
+        
+    datasource:
+        url: jdbc:postgresql://${USERS_HOST}:${USERS_PORT}/${USERS_DB}
+        username: ${USERS_USER}
+        password: ${USERS_PASSWORD}
+        driver-class-name: org.postgresql.Driver
+        initialization-mode: always
+
+    jpa:
+        hibernate:
+            ddl-auto: validate
+        show-sql: true
