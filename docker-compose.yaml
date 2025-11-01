@@ -8,6 +8,7 @@ services:
       - "8080:8080"
     depends_on:
       - lobby-service
+      - user-service
 
   lobby-service:
     build:
@@ -16,3 +17,35 @@ services:
     container_name: lobby-service
     ports:
       - "8081:8081"
+  
+  user-service:
+    build:
+      context: ./user-service
+      dockerfile: ../base.Dockerfile
+    container_name: user-service
+    environment:
+      USERS_DB: ${USERS_DB}
+      USERS_PORT: ${USERS_PORT}
+      USERS_HOST: ${USERS_HOST}
+      USERS_USER: ${USERS_USER}
+      USERS_PASSWORD: ${USERS_PASSWORD}
+    ports:
+      - "8082:8082"
+    depends_on:
+      - users-db
+  
+  users-db:
+    image: postgres:16
+    container_name: users-db
+    environment:
+      POSTGRES_DB: ${USERS_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${USERS_PORT}:5432"
+    volumes:
+      - user_db_data:/var/lib/postgresql/data
+      - ./user-service/init-db.sql:/docker-entrypoint-initdb.d/01-init.sql
+
+volumes:
+  user_db_data:
