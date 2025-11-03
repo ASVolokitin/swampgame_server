@@ -13,3 +13,13 @@ spring:
         hibernate:
             ddl-auto: validate
         show-sql: true
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+server:
+    port: 8082
