@@ -7,8 +7,10 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - lobby-service
-      - user-service
+      user-service:
+        condition: service_healthy
+      lobby-service:
+        condition: service_healthy
 
   lobby-service:
     build:
