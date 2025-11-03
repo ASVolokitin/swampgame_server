@@ -1,0 +1,14 @@
+package com.swampgame.user_service.dto.request;
+
+import com.swampgame.common.dto.request.Request;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+
+public record UserRequest (
+    
+    @NotNull
+    @Min(value = 0)
+    Long telegramId,
+
+    String username
+) implements Request {}    
