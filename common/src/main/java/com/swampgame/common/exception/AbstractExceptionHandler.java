@@ -1,11 +1,10 @@
 package com.swampgame.common.exception;
 
+import com.swampgame.common.dto.response.ErrorResponseById;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-
-import com.swampgame.common.dto.responseDto.ErrorResponseById;
 
 public abstract class AbstractExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
