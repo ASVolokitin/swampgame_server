@@ -11,6 +11,13 @@ spring:
               filters:
                 - RewritePath=/lobbies/(?<segment>.*), /api/lobbies/${segment}
                 - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
+            - id: users-route
+              uri: ${USERS_ROUTE_URI:http://user-service:8082}
+              predicates:
+                - Path=/users/**
+              filters:
+                - RewritePath=/users/(?<segment>.*), /api/users/${segment}
+                - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
 management:
   endpoints:
     web:
