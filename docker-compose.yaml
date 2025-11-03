@@ -35,11 +35,15 @@ services:
       USERS_HOST: ${USERS_HOST}
       USERS_USER: ${USERS_USER}
       USERS_PASSWORD: ${USERS_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8082/actuator/health || exit 1"]
+      interval: 5s
+      retries: 5
+      start_period: 10s
+      timeout: 2s
     ports:
       - "8082:8082"
-    depends_on:
-      - users-db
-  
+
   users-db:
     image: postgres:16
     container_name: users-db
