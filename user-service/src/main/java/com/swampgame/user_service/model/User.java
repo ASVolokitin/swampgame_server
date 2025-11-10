@@ -40,6 +40,9 @@ public class User {
     @Min(value = 0)
     @NotNull
     Integer xp;
+
+    @Min(value = 0)
+    Long balance;
     
     @OneToMany(mappedBy = "requester", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Friendship> sentFriendRequests = new HashSet<>();
