@@ -4,5 +4,5 @@ CREATE TABLE IF NOT EXISTS shop_items (
     description TEXT CHECK (description IS NULL OR length(trim(description)) >= 1),
     item_id BIGINT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
     item_count INTEGER NOT NULL CHECK (item_count > 0),
-    total_price INTEGER NOT NULL CHECK (price > 0)
+    total_price INTEGER NOT NULL CHECK (total_price > 0)
 );
