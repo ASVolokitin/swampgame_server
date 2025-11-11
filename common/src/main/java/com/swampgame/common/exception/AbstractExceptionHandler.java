@@ -1,21 +1,86 @@
 package com.swampgame.common.exception;
 
-import com.swampgame.common.dto.response.ErrorResponseById;
+import com.swampgame.common.dto.response.ErrorResponse;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public abstract class AbstractExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<?> handleHttpRequestMethodNotSupportedException(
-        HttpRequestMethodNotSupportedException exception) {
-        return new ResponseEntity<>("HTTP method not supported", HttpStatus.METHOD_NOT_ALLOWED);
+            HttpRequestMethodNotSupportedException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "HTTP method is not supported");
+        return new ResponseEntity<>(errorResponse, HttpStatus.METHOD_NOT_ALLOWED);
     }
-    
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<?> handleResourceNotFoundException(ResourceNotFoundByIdException exception) {
-        ErrorResponseById errorResponse = new ErrorResponseById(exception.getMessage(), exception.getId());
+
+    @ExceptionHandler(ResourceNotFoundByIdException.class)
+    public ResponseEntity<?> handleResourceNotFoundByIdException(ResourceNotFoundByIdException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(
+            exception.getMessage(),  String.format("Resource with id %d not found", exception.getId()));
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<?> handleIllegalArgumentException(IllegalArgumentException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "Request argument format error");
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<?> handleHttpMessageNotReadableException(
+            HttpMessageNotReadableException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "Invalid request body");
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<?> handleMethodArgumentNotValidException(
+            MethodArgumentNotValidException exception) {
+
+        Map<String, String> errors = new HashMap<>();
+
+        exception.getBindingResult().getAllErrors().forEach((error) -> {
+            String fieldName = ((FieldError) error).getField();
+            String errorMessage = error.getDefaultMessage();
+            errors.put(fieldName, errorMessage);
+        });
+
+        ErrorResponse errorResponse = new ErrorResponse(errors.toString(), "Data validation error");
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(
+            DataIntegrityViolationException exception) {
+
+        String message = exception.getMessage();
+        String description = "Operation was denied due to database constraint violation.";
+
+        Throwable rootCause = exception.getRootCause();
+        if (rootCause != null) {
+            String rootMessage = rootCause.getMessage();
+            if (rootMessage != null) {
+                if (rootMessage.toLowerCase().contains("unique")) {
+                    description += " Duplicate value violates UNIQUE constraint.";
+                } else if (rootMessage.toLowerCase().contains("foreign key")) {
+                    description += " Operation violates FOREIGN KEY constraint.";
+                } else if (rootMessage.toLowerCase().contains("not null")) {
+                    description += " Attempted to insert NULL into a NOT NULL column.";
+                } else {
+                    description += " Details: " + rootMessage;
+                }
+            }
+        }
+
+        ErrorResponse errorResponse = new ErrorResponse(message, description);
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
     }
 }
