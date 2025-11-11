@@ -1,14 +1,27 @@
-start_time=$(date +%s)
+if [ -z "$1" ]; then
+  echo "Usage: $0 <service-name>"
+  echo "Example: $0 shop-service"
+  exit 1
+fi
 
+SERVICE_NAME=$1
+
+if [ ! -d "$SERVICE_NAME" ]; then
+  echo "Folder for service '$SERVICE_NAME' not found!"
+  exit 1
+fi
+
+echo "Building and restarting service: $SERVICE_NAME"
+
+pushd $SERVICE_NAME || exit
+echo "Running Maven build..."
 mvn clean package -DskipTests
-docker compose build
+popd || exit
 
-end_time=$(date +%s)
-elapsed=$(( end_time - start_time ))
+echo "Building Docker image for $SERVICE_NAME..."
+docker compose build $SERVICE_NAME
 
-echo "================================"
-echo "Total build time: ${elapsed} s"
-echo "================================"
+echo "Restarting $SERVICE_NAME..."
+docker compose up -d $SERVICE_NAME
 
-docker compose up
-
+echo "Service $SERVICE_NAME successfully updated and restarted"
