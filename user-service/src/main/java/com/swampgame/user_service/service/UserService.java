@@ -1,12 +1,15 @@
 package com.swampgame.user_service.service;
 
-import com.swampgame.user_service.dto.request.UserRequest;
+import com.swampgame.common.exception.ResourceNotFoundByIdException;
+import com.swampgame.user_service.dto.request.CreateUserRequest;
+import com.swampgame.user_service.dto.request.PatchUserRequest;
 import com.swampgame.user_service.exception.UserNotFoundException;
 import com.swampgame.user_service.model.User;
 import com.swampgame.user_service.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+
 
 import java.util.List;
 
@@ -30,12 +33,13 @@ public class UserService {
         userRepository.delete(user);
     }
 
-    public Long createUser(UserRequest request) {
+    public Long createUser(CreateUserRequest request) {
         User user = new User(
             request.telegramId(),
-            request.username(),
+            request.username() == null ? "Stripizdrik" : request.username(),
+            1,
             0,
-            0
+            0L
         );
 
         user = userRepository.save(user);
@@ -43,12 +47,18 @@ public class UserService {
         return user.getId();
     }
 
-    public void updateUserUsername(Long id, UserRequest request) {
-        User user = getUserById(id);
-        user.setUsername(request.username());
-        
+    public Long patchUser(Long id, PatchUserRequest request) {
+
+        User user = userRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundByIdException("user", id));
+
+        if (request.username() != null) user.setUsername(request.username());
+        if (request.level() != null) user.setLevel(request.level());
+        if (request.xp() != null) user.setXp(request.xp());
+        if (request.balance() != null) user.setBalance(request.balance());
+
         userRepository.save(user);
+
+        return user.getId();
     }
-
-
 }
