@@ -1,30 +1,24 @@
 package com.swampgame.common.dto.response;
 
-import java.time.Instant;
 
 import com.swampgame.common.exception.ResourceNotFoundByIdException;
-
-import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
-@AllArgsConstructor
-public class ErrorResponseById {
+@EqualsAndHashCode(callSuper = true)
+public class ErrorResponseById extends ErrorResponse {
 
-    private final Instant timestamp;
-    private final String message;
     private final Number id;
 
-    public ErrorResponseById(String message, Number id) {
-        this.message = message;
+    public ErrorResponseById(String message, String details, Number id) {
+        super(message, details);
         this.id = id;
-        this.timestamp = Instant.now();
     }
 
     public ErrorResponseById(ResourceNotFoundByIdException exception) {
-        this.message = exception.getMessage();
+        super(exception.getMessage(), "Resource not found");
         this.id = exception.getId();
-        this.timestamp = Instant.now();
     }
     
 }
