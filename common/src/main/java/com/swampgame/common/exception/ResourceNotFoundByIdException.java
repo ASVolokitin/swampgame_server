@@ -17,4 +17,9 @@ public class ResourceNotFoundByIdException extends RuntimeException {
         this.id = id;
     }
 
+    public ResourceNotFoundByIdException(Number id, String message) {
+        super(message);
+        this.id = id;
+    }
+
 }
