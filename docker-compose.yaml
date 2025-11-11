@@ -1,3 +1,7 @@
+networks:
+  internal:
+    driver: bridge
+
 services:
   gateway-service:
     build:
@@ -8,6 +12,8 @@ services:
       LOBBY_SERVICE_PORT: ${LOBBY_SERVICE_PORT}
       USER_SERVICE_PORT: ${USER_SERVICE_PORT}
       GATEWAY_SERVICE_PORT: ${GATEWAY_SERVICE_PORT}
+    networks:
+      - internal
     ports:
       - "${GATEWAY_SERVICE_PORT}:${GATEWAY_SERVICE_PORT}"
     depends_on:
@@ -23,20 +29,24 @@ services:
     container_name: lobby-service
     environment:
       LOBBY_SERVICE_PORT: ${LOBBY_SERVICE_PORT}
+    networks:
+      - internal
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:${LOBBY_SERVICE_PORT}/actuator/health || exit 1"]
       interval: 5s
       retries: 5
       start_period: 10s
       timeout: 2s
-    ports:
-      - "${LOBBY_SERVICE_PORT}:${LOBBY_SERVICE_PORT}"
+    expose:
+      - "${LOBBY_SERVICE_PORT}"
 
   user-service:
     build:
       context: ./user-service
       dockerfile: ../base.Dockerfile
     container_name: user-service
+    networks:
+      - internal
     environment:
       USERS_DB: ${USERS_DB}
       USERS_PORT: ${USERS_PORT}
@@ -53,8 +63,8 @@ services:
       retries: 5
       start_period: 10s
       timeout: 2s
-    ports:
-      - "${USER_SERVICE_PORT}:${USER_SERVICE_PORT}"
+    expose:
+      - "${USER_SERVICE_PORT}"
 
   users-db:
     image: postgres:16
@@ -63,6 +73,8 @@ services:
       POSTGRES_DB: ${USERS_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      - internal
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
