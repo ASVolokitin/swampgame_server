@@ -3,7 +3,7 @@ package com.swampgame.user_service.service;
 import com.swampgame.common.exception.ResourceNotFoundByIdException;
 import com.swampgame.user_service.dto.request.CreateUserRequest;
 import com.swampgame.user_service.dto.request.PatchUserRequest;
-import com.swampgame.user_service.exception.UserNotFoundException;
+import com.swampgame.user_service.exception.UserNotFoundByTelegramIdException;
 import com.swampgame.user_service.model.User;
 import com.swampgame.user_service.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +25,12 @@ public class UserService {
 
     public User getUserById(Long id) {
         return userRepository.findById(id)
-        .orElseThrow(() -> new UserNotFoundException(id));
+        .orElseThrow(() -> new UserNotFoundByTelegramIdException(id));
+    }
+
+    public User getUserByTelegramId(Long id) {
+        return userRepository.findByTelegramId(id)
+        .orElseThrow(() -> new UserNotFoundByTelegramIdException(id));
     }
 
     public void deleteUserById(Long id) {
