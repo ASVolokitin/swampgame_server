@@ -5,14 +5,14 @@ spring:
         webflux:
           routes:
             - id: lobbies-route
-              uri: ${LOBBIES_ROUTE_URI:http://lobby-service:8081}
+              uri: ${LOBBIES_ROUTE_URI:http://lobby-service:}${LOBBY_SERVICE_PORT}
               predicates:
                 - Path=/lobbies/**
               filters:
                 - RewritePath=/lobbies/(?<segment>.*), /api/lobbies/${segment}
                 - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
             - id: users-route
-              uri: ${USERS_ROUTE_URI:http://user-service:8082}
+              uri: ${USERS_ROUTE_URI:http://user-service:}${USER_SERVICE_PORT}
               predicates:
                 - Path=/users/**
               filters:
@@ -28,3 +28,6 @@ management:
       show-details: always
     gateway:
       access: "ALL"
+
+server:
+    port: ${GATEWAY_SERVICE_PORT}

@@ -4,8 +4,12 @@ services:
       context: ./gateway-service
       dockerfile: ../base.Dockerfile
     container_name: gateway-service
+    environment:
+      LOBBY_SERVICE_PORT: ${LOBBY_SERVICE_PORT}
+      USER_SERVICE_PORT: ${USER_SERVICE_PORT}
+      GATEWAY_SERVICE_PORT: ${GATEWAY_SERVICE_PORT}
     ports:
-      - "8080:8080"
+      - "${GATEWAY_SERVICE_PORT}:${GATEWAY_SERVICE_PORT}"
     depends_on:
       user-service:
         condition: service_healthy
@@ -17,14 +21,16 @@ services:
       context: ./lobby-service
       dockerfile: ../base.Dockerfile
     container_name: lobby-service
+    environment:
+      LOBBY_SERVICE_PORT: ${LOBBY_SERVICE_PORT}
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8081/actuator/health || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:${LOBBY_SERVICE_PORT}/actuator/health || exit 1"]
       interval: 5s
       retries: 5
       start_period: 10s
       timeout: 2s
     ports:
-      - "8081:8081"
+      - "${LOBBY_SERVICE_PORT}:${LOBBY_SERVICE_PORT}"
 
   user-service:
     build:
@@ -37,17 +43,18 @@ services:
       USERS_HOST: ${USERS_HOST}
       USERS_USER: ${USERS_USER}
       USERS_PASSWORD: ${USERS_PASSWORD}
+      USER_SERVICE_PORT: ${USER_SERVICE_PORT}
     depends_on:
       users-db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8082/actuator/health || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:${USER_SERVICE_PORT}/actuator/health || exit 1"]
       interval: 5s
       retries: 5
       start_period: 10s
       timeout: 2s
     ports:
-      - "8082:8082"
+      - "${USER_SERVICE_PORT}:${USER_SERVICE_PORT}"
 
   users-db:
     image: postgres:16
@@ -61,7 +68,7 @@ services:
       interval: 5s
       retries: 5
     ports:
-      - "${USERS_PORT}:5432"
+      - "${USERS_PORT}:${USERS_PORT}"
     volumes:
       - user_db_data:/var/lib/postgresql/data
 
