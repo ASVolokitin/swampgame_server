@@ -1,13 +1,16 @@
 package com.swampgame.common.dto.response;
 
+import lombok.Data;
+
 import java.time.Instant;
 
-public record Response(
-        Number entityId,
-        String message,
-        Instant timestamp
-) {
-    public Response(Number entityId, String message) {
-        this(entityId, message, Instant.now());
+@Data
+public class Response {
+
+    String message;
+    Instant timestamp = Instant.now();
+
+    public Response (String message) {
+        this.message = message;
     }
 }
