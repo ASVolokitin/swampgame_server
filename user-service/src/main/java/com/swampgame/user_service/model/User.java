@@ -50,10 +50,11 @@ public class User {
     @OneToMany(mappedBy = "addressee", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Friendship> receivedFriendRequests = new HashSet<>();
 
-    public User(Long telegramId, String username, Integer level, Integer xp) {
+    public User(Long telegramId, String username, Integer level, Integer xp, Long balance) {
         this.telegramId = telegramId;
         this.username = username;
         this.level = level;
         this.xp = xp;
+        this.balance = balance;
     }
 }
