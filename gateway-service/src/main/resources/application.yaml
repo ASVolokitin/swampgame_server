@@ -18,6 +18,13 @@ spring:
               filters:
                 - RewritePath=/users/(?<segment>.*), /api/users/${segment}
                 - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
+            - id: shop-route
+              uri: ${SHOP_ROUTE_URI:http://shop-service:}${SHOP_SERVICE_PORT}
+              predicates:
+                - Path=/shop/**
+              filters:
+                - RewritePath=/shop/(?<segment>.*), /api/shop/${segment}
+                - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
 management:
   endpoints:
     web:

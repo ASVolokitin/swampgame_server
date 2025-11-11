@@ -16,6 +16,7 @@
 		<module>gateway-service</module>
 		<module>lobby-service</module>
 		<module>user-service</module>
+		<module>shop-service</module>
 	</modules>
 
 	<dependencyManagement>

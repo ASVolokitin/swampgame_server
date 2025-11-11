@@ -1,0 +1,24 @@
+spring:
+    application:
+        name: shop-service
+        
+    datasource:
+        url: jdbc:postgresql://${USERS_HOST}:${USERS_PORT}/${USERS_DB}
+        username: ${USERS_USER}
+        password: ${USERS_PASSWORD}
+        driver-class-name: org.postgresql.Driver
+
+    jpa:
+        hibernate:
+            ddl-auto: validate
+        show-sql: true
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+server:
+    port: ${SHOP_SERVICE_PORT}
