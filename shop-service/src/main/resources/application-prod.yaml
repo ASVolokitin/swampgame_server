@@ -13,6 +13,11 @@ spring:
             ddl-auto: validate
         show-sql: true
 
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:${SERVICE_REGISTRY_PORT}/eureka/
+
 
 management:
   endpoints:
@@ -22,3 +27,7 @@ management:
 
 server:
     port: ${SHOP_SERVICE_PORT}
+
+user-service:
+  name: USER_SERVICE
+  url: # eureka
