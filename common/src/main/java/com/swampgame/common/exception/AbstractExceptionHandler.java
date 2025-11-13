@@ -21,10 +21,24 @@ public abstract class AbstractExceptionHandler {
         return new ResponseEntity<>(errorResponse, HttpStatus.METHOD_NOT_ALLOWED);
     }
 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<?> handleResourceNotFoundException(ResourceNotFoundException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                exception.getMessage(),  "Resource was not found");
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
     @ExceptionHandler(ResourceNotFoundByIdException.class)
     public ResponseEntity<?> handleResourceNotFoundByIdException(ResourceNotFoundByIdException exception) {
         ErrorResponse errorResponse = new ErrorResponse(
-            exception.getMessage(),  String.format("Resource with id %d not found", exception.getId()));
+            exception.getMessage(),  String.format("Resource with id %s not found", exception.getId()));
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(ResourceNotFoundByEntityTypeException.class)
+    public ResponseEntity<?> handleResourceNotFoundByEntityTypeException(ResourceNotFoundByEntityTypeException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                exception.getMessage(),  String.format("%s was not found", exception.getEntityType()));
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
     }
 
