@@ -34,4 +34,8 @@ public class InventoryItem {
     @NotNull
     private Integer itemCount;
 
+    public InventoryItem() {
+        this.itemCount = 0;
+    }
+
 }

@@ -4,6 +4,7 @@ import com.swampgame.common.dto.response.ErrorResponse;
 import com.swampgame.common.exception.AbstractExceptionHandler;
 import com.swampgame.user_service.exception.FriendshipAlreadyExistsException;
 import com.swampgame.user_service.exception.FriendshipDoesNotExistException;
+import com.swampgame.user_service.exception.UnableToPickItemFromFriendException;
 import com.swampgame.user_service.exception.UserDoesNotHaveItemException;
 import com.swampgame.user_service.exception.UserDoesNotShareItemException;
 import com.swampgame.user_service.exception.UserNotFoundByTelegramIdException;
@@ -44,5 +45,11 @@ public class UserExceptionHandler extends AbstractExceptionHandler {
     public ResponseEntity<?> handleUserDoesNotShareItemException(UserDoesNotShareItemException exception) {
         ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "User does not share this item with this user");
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(UnableToPickItemFromFriendException.class)
+    public ResponseEntity<?> handleUnableToPickItemFromFriendException(UnableToPickItemFromFriendException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "Unable to pick item from a friend");
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
     }
 }
