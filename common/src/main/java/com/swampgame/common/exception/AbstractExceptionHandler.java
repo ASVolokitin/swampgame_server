@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public abstract class AbstractExceptionHandler {
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<?> handleHttpRequestMethodNotSupportedException(
             HttpRequestMethodNotSupportedException exception) {
@@ -25,6 +26,27 @@ public abstract class AbstractExceptionHandler {
     public ResponseEntity<?> handleResourceNotFoundException(ResourceNotFoundException exception) {
         ErrorResponse errorResponse = new ErrorResponse(
                 exception.getMessage(),  "Resource was not found");
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<?> handleBadRequestException(BadRequestException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                exception.getMessage(),  "Bad request");
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(ServiceNotFoundException.class)
+    public ResponseEntity<?> handleServiceNotFoundException(ServiceNotFoundException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                exception.getMessage(),  "Service not found");
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(InternalServerErrorException.class)
+    public ResponseEntity<?> handleInternalServerErrorException(InternalServerErrorException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                exception.getMessage(),  "ой ...");
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
     }
 
