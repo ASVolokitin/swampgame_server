@@ -3,6 +3,25 @@ networks:
     driver: bridge
 
 services:
+  service-registry:
+    build:
+      context: ./service-registry
+      dockerfile: ../base.Dockerfile
+    container_name: service-registry
+    environment:
+      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:${SERVICE_REGISTRY_PORT}/eureka/
+    networks:
+      - internal
+    ports:
+      - "${SERVICE_REGISTRY_PORT}:${SERVICE_REGISTRY_PORT}"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:${SERVICE_REGISTRY_PORT}/actuator/health || exit 1"]
+      interval: 5s
+      retries: 5
+      start_period: 10s
+      timeout: 2s
+
   gateway-service:
     build:
       context: ./gateway-service
@@ -13,11 +32,16 @@ services:
       USER_SERVICE_PORT: ${USER_SERVICE_PORT}
       SHOP_SERVICE_PORT: ${SHOP_SERVICE_PORT}
       GATEWAY_SERVICE_PORT: ${GATEWAY_SERVICE_PORT}
+      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:${SERVICE_REGISTRY_PORT}/eureka/
+      SPRING_CLOUD_GATEWAY_DISCOVERY_LOCATOR_ENABLED: "true"
     networks:
       - internal
     ports:
       - "${GATEWAY_SERVICE_PORT}:${GATEWAY_SERVICE_PORT}"
     depends_on:
+      service-registry:
+        condition: service_healthy
       user-service:
         condition: service_healthy
       lobby-service:
@@ -32,6 +56,8 @@ services:
     container_name: lobby-service
     environment:
       LOBBY_SERVICE_PORT: ${LOBBY_SERVICE_PORT}
+      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:${SERVICE_REGISTRY_PORT}/eureka/
     networks:
       - internal
     healthcheck:
@@ -42,6 +68,9 @@ services:
       timeout: 2s
     expose:
       - "${LOBBY_SERVICE_PORT}"
+    depends_on:
+      service-registry:
+        condition: service_healthy
 
   user-service:
     build:
@@ -57,7 +86,12 @@ services:
       USERS_USER: ${USERS_USER}
       USERS_PASSWORD: ${USERS_PASSWORD}
       USER_SERVICE_PORT: ${USER_SERVICE_PORT}
+      SHOP_SERVICE_PORT: ${SHOP_SERVICE_PORT}
+      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:${SERVICE_REGISTRY_PORT}/eureka/
     depends_on:
+      service-registry:
+        condition: service_healthy
       users-db:
         condition: service_healthy
     healthcheck:
@@ -68,7 +102,7 @@ services:
       timeout: 2s
     expose:
       - "${USER_SERVICE_PORT}"
-    
+
   shop-service:
     build:
       context: ./shop-service
@@ -83,7 +117,11 @@ services:
       USERS_USER: ${USERS_USER}
       USERS_PASSWORD: ${USERS_PASSWORD}
       SHOP_SERVICE_PORT: ${SHOP_SERVICE_PORT}
+      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:${SERVICE_REGISTRY_PORT}/eureka/
     depends_on:
+      service-registry:
+        condition: service_healthy
       users-db:
         condition: service_healthy
     healthcheck:
