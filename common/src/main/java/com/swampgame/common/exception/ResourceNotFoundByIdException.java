@@ -1,14 +1,13 @@
 package com.swampgame.common.exception;
 
 
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.*;
 
 import static com.swampgame.common.exception.ExceptionMessageBuilder.resourceNotFoundExceptionMessage;
 
+@EqualsAndHashCode(callSuper = true)
 @Data
-@EqualsAndHashCode(callSuper=false)
-public class ResourceNotFoundByIdException extends RuntimeException {
+public class ResourceNotFoundByIdException extends ResourceNotFoundException {
     
     private final Number id;
 
