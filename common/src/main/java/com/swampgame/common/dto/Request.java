@@ -1,4 +1,4 @@
-package com.swampgame.common.dto.request;
+package com.swampgame.common.dto;
 
 
 import java.time.Instant;
