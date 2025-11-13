@@ -1,0 +1,27 @@
+package com.swampgame.user_service.controller;
+
+import com.swampgame.common.dto.request.inventory.AddItemsRequest;
+import com.swampgame.user_service.service.InventoryService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/users/inventory")
+public class InventoryController {
+
+    private final InventoryService inventoryService;
+
+    @PostMapping("/add")
+    public ResponseEntity<?> addItems(@Valid @RequestBody AddItemsRequest request) {
+        inventoryService.addItem(request);
+        return new ResponseEntity<>(String.format("Added %d of item %d to user with telegramId %d", request.itemCount(), request.itemId(), request.userTelegramId()), HttpStatus.OK);
+    }
+    
+}
