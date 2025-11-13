@@ -3,8 +3,6 @@ package com.swampgame.shop_service.service;
 import com.swampgame.common.dto.inventory.AddItemsRequest;
 import com.swampgame.common.dto.user.UserDto;
 import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
-import com.swampgame.common.dto.user.request.PatchUserRequest;
-import com.swampgame.common.exception.ResourceNotFoundException;
 import com.swampgame.shop_service.dto.model.Item;
 import com.swampgame.shop_service.dto.request.BuyItemsRequest;
 import com.swampgame.shop_service.exception.DeathInPovertyException;
@@ -36,6 +34,6 @@ public class ShopService {
         IncreaseUserBalanceRequest increaseUserBalanceRequest = new IncreaseUserBalanceRequest(userDto.getTelegramId(), -toPay);
         userClient.increaseBalance(increaseUserBalanceRequest);
         AddItemsRequest addRequest = new AddItemsRequest(request.userTelegramId(), request.itemId(), request.itemCount());
-            userClient.addItems(addRequest);
+        userClient.addItems(addRequest);
     }
 }
