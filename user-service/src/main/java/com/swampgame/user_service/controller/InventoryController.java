@@ -1,6 +1,7 @@
 package com.swampgame.user_service.controller;
 
-import com.swampgame.common.dto.request.inventory.AddItemsRequest;
+import com.swampgame.common.dto.inventory.AddItemsRequest;
+import com.swampgame.common.dto.response.Response;
 import com.swampgame.user_service.service.InventoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +22,7 @@ public class InventoryController {
     @PostMapping("/add")
     public ResponseEntity<?> addItems(@Valid @RequestBody AddItemsRequest request) {
         inventoryService.addItem(request);
-        return new ResponseEntity<>(String.format("Added %d of item %d to user with telegramId %d", request.itemCount(), request.itemId(), request.userTelegramId()), HttpStatus.OK);
+        return new ResponseEntity<>(new Response(String.format("Added %d of item %d to user with telegramId %d", request.itemCount(), request.itemId(), request.userTelegramId())), HttpStatus.OK);
     }
     
 }

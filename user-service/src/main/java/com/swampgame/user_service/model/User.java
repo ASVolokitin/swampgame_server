@@ -3,6 +3,7 @@ package com.swampgame.user_service.model;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.swampgame.common.dto.user.UserDto;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -56,5 +57,18 @@ public class User {
         this.level = level;
         this.xp = xp;
         this.balance = balance;
+    }
+
+    public UserDto toUserDto() {
+        UserDto userDto = new UserDto(
+            this.id,
+            this.telegramId,
+            this.username,
+            this.level,
+            this.xp,
+            this.balance
+        );
+
+        return userDto;
     }
 }

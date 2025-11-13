@@ -1,7 +1,7 @@
 package com.swampgame.user_service.service;
 
 import com.swampgame.user_service.model.Item;
-import com.swampgame.common.dto.request.inventory.AddItemsRequest;
+import com.swampgame.common.dto.inventory.AddItemsRequest;
 import com.swampgame.user_service.exception.UserNotFoundByTelegramIdException;
 import com.swampgame.user_service.feign.IShopClient;
 import com.swampgame.user_service.model.InventoryItem;
