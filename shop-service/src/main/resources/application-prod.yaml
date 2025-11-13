@@ -15,8 +15,10 @@ spring:
 
 eureka:
   client:
+    register-with-eureka: true
+    fetch-registry: true
     service-url:
-      defaultZone: http://localhost:${SERVICE_REGISTRY_PORT}/eureka/
+      defaultZone: http://localhost:8761/eureka/
 
 
 management:
@@ -29,5 +31,5 @@ server:
     port: ${SHOP_SERVICE_PORT}
 
 user-service:
-  name: USER_SERVICE
+  name: user-service
   url: # eureka
