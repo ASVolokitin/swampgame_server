@@ -2,6 +2,7 @@ package com.swampgame.user_service.controller;
 
 import com.swampgame.common.dto.inventory.AddItemsRequest;
 import com.swampgame.common.dto.response.Response;
+import com.swampgame.user_service.dto.request.inventory.ShareItemRequest;
 import com.swampgame.user_service.service.InventoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,12 @@ public class InventoryController {
     public ResponseEntity<?> addItems(@Valid @RequestBody AddItemsRequest request) {
         inventoryService.addItem(request);
         return new ResponseEntity<>(new Response(String.format("Added %d of item %d to user with telegramId %d", request.itemCount(), request.itemId(), request.userTelegramId())), HttpStatus.OK);
+    }
+
+    @PostMapping("/share")
+    public ResponseEntity<?> shareItem(@Valid @RequestBody ShareItemRequest request) {
+        inventoryService.shareItem(request);
+        return new ResponseEntity<>(new Response(String.format("User %d shared item (id = %d) with user %d", request.userTelegramId(), request.itemId(), request.friendTelegramId())), HttpStatus.OK);
     }
     
 }

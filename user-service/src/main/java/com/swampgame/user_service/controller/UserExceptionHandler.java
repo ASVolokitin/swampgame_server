@@ -4,6 +4,7 @@ import com.swampgame.common.dto.response.ErrorResponse;
 import com.swampgame.common.exception.AbstractExceptionHandler;
 import com.swampgame.user_service.exception.FriendshipAlreadyExistsException;
 import com.swampgame.user_service.exception.FriendshipDoesNotExistException;
+import com.swampgame.user_service.exception.UserDoesNotHaveItemException;
 import com.swampgame.user_service.exception.UserNotFoundByTelegramIdException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +30,12 @@ public class UserExceptionHandler extends AbstractExceptionHandler {
     @ExceptionHandler(FriendshipDoesNotExistException.class)
     public ResponseEntity<?> handleFriendshipDoesNotExistException(FriendshipDoesNotExistException exception) {
         ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "Friendship does not exist");
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(UserDoesNotHaveItemException.class)
+    public ResponseEntity<?> handleUserDoesNotHaveItemException(UserDoesNotHaveItemException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "User does not have this item");
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
     }
 }

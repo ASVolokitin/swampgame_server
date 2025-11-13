@@ -1,18 +1,20 @@
 package com.swampgame.user_service.service;
 
-import com.swampgame.user_service.model.Item;
+import com.swampgame.user_service.exception.UserDoesNotHaveItemException;
+import com.swampgame.user_service.model.*;
 import com.swampgame.common.dto.inventory.AddItemsRequest;
+import com.swampgame.user_service.dto.request.inventory.ShareItemRequest;
+import com.swampgame.user_service.exception.UserNotFoundByIdException;
 import com.swampgame.user_service.exception.UserNotFoundByTelegramIdException;
 import com.swampgame.user_service.feign.IShopClient;
-import com.swampgame.user_service.model.InventoryItem;
-import com.swampgame.user_service.model.InventoryItemId;
-import com.swampgame.user_service.model.User;
 import com.swampgame.user_service.repository.InventoryRepository;
 import com.swampgame.user_service.repository.SharedInventoryRepository;
 import com.swampgame.user_service.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -22,13 +24,16 @@ public class InventoryService {
 
     private final InventoryRepository inventoryRepository;
     private final SharedInventoryRepository sharedInventoryRepository;
-    private final UserRepository userRepository;
+
+    private final UserService userService;
+
+    public List<InventoryItem> getInventoryItems(Long userId) {
+        return inventoryRepository.findAllByUserId(userId);
+    }
 
     @Transactional
     public void addItem(AddItemsRequest request) {
-        User user = userRepository.findByTelegramId(request.userTelegramId())
-                .orElseThrow(() -> new UserNotFoundByTelegramIdException(request.userTelegramId()));
-
+        User user = userService.getUserByTelegramId(request.userTelegramId());
         Item item = (Item) shopClient.getItemById(request.itemId()).getBody();
 
         InventoryItem inventoryItem = inventoryRepository
@@ -47,4 +52,35 @@ public class InventoryService {
         inventoryRepository.save(inventoryItem);
     }
 
+    @Transactional
+    public void shareItem(ShareItemRequest request) {
+
+        User user = userService.getUserByTelegramId(request.userTelegramId());
+        User friend = userService.getUserByTelegramId(request.friendTelegramId());
+        Item item = (Item) shopClient.getItemById(request.itemId()).getBody();
+
+        InventoryItem inventoryItem = inventoryRepository
+                                        .findByUserIdAndItemId(user.getId(), request.itemId())
+                                        .orElseThrow(() -> new UserDoesNotHaveItemException(request.userTelegramId(), request.itemId()));
+
+        if (inventoryItem.getItemCount() == 0) throw new UserDoesNotHaveItemException(request.userTelegramId(), request.itemId());
+
+        SharedInventoryItem sharedItem = sharedInventoryRepository
+                .findByOwnerIdAndFriendIdAndItemId(user.getId(), friend.getId(), request.itemId())
+                .orElseGet(() -> {
+                    SharedInventoryItem newItem = new SharedInventoryItem();
+                    newItem.setId(new SharedInventoryItemId(user.getId(), friend.getId(), request.itemId()));
+                    newItem.setOwner(user);
+                    newItem.setFriend(friend);
+                    newItem.setItem(item);
+                    newItem.setItemCount(0);
+                    return newItem;
+                });
+
+        inventoryItem.setItemCount(inventoryItem.getItemCount() - 1);
+        if (inventoryItem.getItemCount() == 0) inventoryRepository.delete(inventoryItem);
+        else inventoryRepository.save(inventoryItem);
+        sharedItem.setItemCount(sharedItem.getItemCount() + 1);
+        sharedInventoryRepository.save(sharedItem);
+    }
 }
