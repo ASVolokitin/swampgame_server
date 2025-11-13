@@ -10,5 +10,5 @@ echo "================================"
 echo "Total build time: ${elapsed} s"
 echo "================================"
 
-docker compose up -d
+docker compose up
 
