@@ -1,0 +1,37 @@
+spring:
+    application:
+        name: user-service
+        
+    datasource:
+        url: jdbc:postgresql://${USERS_HOST}:${USERS_PORT}/${USERS_DB}
+        username: ${USERS_USER}
+        password: ${USERS_PASSWORD}
+        driver-class-name: org.postgresql.Driver
+    
+    flyway:
+        enabled: true
+        locations: classpath:db/migration
+
+    jpa:
+        hibernate:
+            ddl-auto: validate
+        show-sql: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:${SERVICE_REGISTRY_PORT}/eureka/
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+server:
+    port: ${USER_SERVICE_PORT}
+
+shop-service:
+  name: SHOP_SERVICE
+  url: # eureka
