@@ -1,5 +1,6 @@
 package com.swampgame.user_service.model;
 
+import com.swampgame.user_service.dto.FriendshipDto;
 import com.swampgame.user_service.enums.FriendshipStatus;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -9,10 +10,14 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
 @Entity
+@Data
+@NoArgsConstructor
 @Table(name = "friendships")
 public class Friendship {
 
@@ -34,11 +39,18 @@ public class Friendship {
 
     private final Instant createdAt = Instant.now();
 
-    public Friendship() {}
-
     public Friendship(User requester, User addressee) {
         this.requester = requester;
         this.addressee = addressee;
         this.id = new FriendshipId(requester.getId(), addressee.getId());
     }
+
+    public FriendshipDto toDto() {
+    return new FriendshipDto(
+            this.requester.getTelegramId(),
+            this.addressee.getTelegramId(),
+            this.status.name(),
+            this.createdAt
+    );
+}
 }
