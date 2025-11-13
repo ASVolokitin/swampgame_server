@@ -1,9 +1,11 @@
 package com.swampgame.user_service.service;
 
 import com.swampgame.user_service.exception.UserDoesNotHaveItemException;
+import com.swampgame.user_service.exception.UserDoesNotShareItemException;
 import com.swampgame.user_service.model.*;
 import com.swampgame.common.dto.inventory.AddItemsRequest;
 import com.swampgame.user_service.dto.request.inventory.ShareItemRequest;
+import com.swampgame.user_service.dto.request.inventory.TakeawayItemRequest;
 import com.swampgame.user_service.exception.UserNotFoundByIdException;
 import com.swampgame.user_service.exception.UserNotFoundByTelegramIdException;
 import com.swampgame.user_service.feign.IShopClient;
@@ -83,4 +85,37 @@ public class InventoryService {
         sharedItem.setItemCount(sharedItem.getItemCount() + 1);
         sharedInventoryRepository.save(sharedItem);
     }
+
+    @Transactional
+    public void takeawayItem(TakeawayItemRequest request) {
+
+        User user = userService.getUserByTelegramId(request.userTelegramId());
+        User friend = userService.getUserByTelegramId(request.friendTelegramId());
+        Item item = (Item) shopClient.getItemById(request.itemId()).getBody();
+
+        SharedInventoryItem sharedItem = sharedInventoryRepository
+                                        .findByOwnerIdAndFriendIdAndItemId(user.getId(), friend.getId(), request.itemId())
+                                        .orElseThrow(() -> new UserDoesNotShareItemException(request.userTelegramId(), request.friendTelegramId(), request.itemId()));
+
+        if (sharedItem.getItemCount() == 0) throw new UserDoesNotHaveItemException(request.userTelegramId(), request.itemId());
+
+        InventoryItem inventoryItem = inventoryRepository
+                .findByUserIdAndItemId(user.getId(), request.itemId())
+                .orElseGet(() -> {
+                    InventoryItem newItem = new InventoryItem();
+                    newItem.setId(new InventoryItemId(user.getId(), request.itemId()));
+                    newItem.setUser(user);
+                    newItem.setItem(item);
+                    newItem.setItemCount(0);
+                    return newItem;
+                });
+
+        sharedItem.setItemCount(sharedItem.getItemCount() - 1);
+        if (sharedItem.getItemCount() == 0) sharedInventoryRepository.delete(sharedItem);
+        else sharedInventoryRepository.save(sharedItem);
+
+        inventoryItem.setItemCount(inventoryItem.getItemCount() + 1);
+        inventoryRepository.save(inventoryItem);
+    }
+
 }
