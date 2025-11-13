@@ -1,11 +1,17 @@
 spring:
     application:
-        name: lobby
-    
+        name: lobby-service
+
     autoconfigure:
         exclude: 
         - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
         - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:${SERVICE_REGISTRY_PORT}/eureka/
+    
 
 management:
   endpoints:
@@ -15,3 +21,7 @@ management:
     
 server:
     port: ${LOBBY_SERVICE_PORT}
+
+shop-service:
+  host: shop-service
+  port: ${SHOP_SERVICE_PORT}
