@@ -4,9 +4,10 @@ import static com.swampgame.common.utils.ResponseBuilder.successfulCreationById;
 import static com.swampgame.common.utils.ResponseBuilder.successfulDeletionById;
 import static com.swampgame.common.utils.ResponseBuilder.successfulUpdateById;
 
+import com.swampgame.common.dto.response.Response;
+import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
 import com.swampgame.user_service.dto.request.CreateUserRequest;
 import com.swampgame.user_service.dto.request.PatchUserRequest;
-import com.swampgame.user_service.model.User;
 import com.swampgame.user_service.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,12 +31,17 @@ public class UserController {
 
     @GetMapping("/")
     public ResponseEntity<?> getAllUsers() {
-        return new ResponseEntity<>(userService.getAllUsers(), HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(userService.getAllUsers(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public User getUserById(@PathVariable Long id) {
-        return userService.getUserById(id);
+    public ResponseEntity<?> getUserById(@PathVariable Long id) {
+        return new ResponseEntity<>(userService.getUserById(id).toUserDto(), HttpStatus.OK);
+    }
+
+    @GetMapping("/by-tg/{telegramId}")
+    public ResponseEntity<?> getUserByTelegramId(@PathVariable Long telegramId) {
+        return new ResponseEntity<>(userService.getUserByTelegramId(telegramId).toUserDto(), HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
@@ -44,18 +50,27 @@ public class UserController {
         return new ResponseEntity<>(successfulDeletionById("user", id), HttpStatus.OK);
     }
 
-    @PostMapping("/")
+    @DeleteMapping("/by-tg/{telegramId}")
+    public ResponseEntity<?> deleteUserByTelegramId(@PathVariable Long telegramId) {
+        userService.deleteUserByTelegramId(telegramId);
+        return new ResponseEntity<>(successfulDeletionById("user", telegramId), HttpStatus.OK);
+    }
+
+    @PostMapping("/by-tg/")
     public ResponseEntity<?> createUser(@Valid @RequestBody CreateUserRequest request) {
         Long id = userService.createUser(request);
         return new ResponseEntity<>(successfulCreationById("user", id), HttpStatus.CREATED);
     }
 
-    @PatchMapping("/{id}")
-    public ResponseEntity<?> patchUser(@PathVariable Long userTelegramId, @Valid @RequestBody PatchUserRequest request) {
-        userService.patchUser(userTelegramId, request);
-        return new ResponseEntity<>(successfulUpdateById("user", userTelegramId), HttpStatus.OK);
+    @PatchMapping("/by-tg/")
+    public ResponseEntity<?> patchUser(@Valid @RequestBody PatchUserRequest request) {
+        userService.patchUser(request);
+        return new ResponseEntity<>(successfulUpdateById("user", request.telegramId()), HttpStatus.OK);
     }
 
-
-
+    @PostMapping("/by-tg/increase_balance/")
+    public ResponseEntity<?> increaseBalance(@Valid @RequestBody IncreaseUserBalanceRequest request) {
+        userService.increaseBalance(request);
+        return new ResponseEntity<>(new Response(String.format("Balance of user %d was increased by %d", request.telegramId(), request.delta())), HttpStatus.OK);
+    }
 }

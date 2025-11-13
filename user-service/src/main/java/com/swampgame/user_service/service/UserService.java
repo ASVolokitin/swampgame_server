@@ -1,7 +1,6 @@
 package com.swampgame.user_service.service;
 
-import com.swampgame.common.dto.request.shop.WriteCheckRequest;
-import com.swampgame.common.exception.ResourceNotFoundByIdException;
+import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
 import com.swampgame.user_service.dto.request.CreateUserRequest;
 import com.swampgame.user_service.dto.request.PatchUserRequest;
 import com.swampgame.user_service.exception.UserNotFoundByTelegramIdException;
@@ -39,6 +38,11 @@ public class UserService {
         userRepository.delete(user);
     }
 
+    public void deleteUserByTelegramId(Long id) {
+        User user = getUserByTelegramId(id);
+        userRepository.delete(user);
+    }
+
     public Long createUser(CreateUserRequest request) {
         User user = new User(
             request.telegramId(),
@@ -53,9 +57,9 @@ public class UserService {
         return user.getId();
     }
 
-    public Long patchUser(Long id, PatchUserRequest request) {
+    public Long patchUser(PatchUserRequest request) {
 
-        User user = getUserByTelegramId(id);
+        User user = getUserByTelegramId(request.telegramId());
 
         if (request.username() != null) user.setUsername(request.username());
         if (request.level() != null) user.setLevel(request.level());
@@ -67,7 +71,12 @@ public class UserService {
         return user.getId();
     }
 
-    public Long writeCheck(WriteCheckRequest request) {
-        User user = getUserByTelegramId(request.userTelegramId());
+    public Long increaseBalance(IncreaseUserBalanceRequest request) {
+
+        User user = getUserByTelegramId(request.telegramId());
+        user.setBalance(user.getBalance() + request.delta());
+        userRepository.save(user);
+
+        return user.getId();
     }
 }
