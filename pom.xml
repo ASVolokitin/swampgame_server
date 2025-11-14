@@ -15,7 +15,7 @@
 		<module>common</module>
 		<module>service-registry</module>
 		<module>gateway-service</module>
-		<module>lobby-service</module>
+		<module>game-service</module>
 		<module>user-service</module>
 		<module>shop-service</module>
 	</modules>

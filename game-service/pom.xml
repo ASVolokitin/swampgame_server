@@ -14,7 +14,7 @@
     <groupId>com.swampgame</groupId>
     <artifactId>lobby-service</artifactId>
     <version>0.0.1</version>
-    <name>lobby-service</name>
+    <name>game-service</name>
     <description>Da kak u vas karti ne v tom poryadke razlozheny?</description>
 
     <!-- <url />

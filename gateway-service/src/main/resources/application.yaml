@@ -10,8 +10,8 @@ spring:
       server:
         webflux:
           routes:
-            - id: lobbies-route
-              uri: lb://lobby-service
+            - id: games-route
+              uri: lb://game-service
               predicates:
                 - Path=/lobbies/**
               filters:

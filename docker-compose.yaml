@@ -10,7 +10,6 @@ services:
     container_name: service-registry
     environment:
       SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
-      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:${SERVICE_REGISTRY_PORT}/eureka/
     networks:
       - internal
     ports:
@@ -28,12 +27,11 @@ services:
       dockerfile: ../base.Dockerfile
     container_name: gateway-service
     environment:
-      LOBBY_SERVICE_PORT: ${LOBBY_SERVICE_PORT}
+      GAME_SERVICE_PORT: ${GAME_SERVICE_PORT}
       USER_SERVICE_PORT: ${USER_SERVICE_PORT}
       SHOP_SERVICE_PORT: ${SHOP_SERVICE_PORT}
       GATEWAY_SERVICE_PORT: ${GATEWAY_SERVICE_PORT}
       SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
-      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:${SERVICE_REGISTRY_PORT}/eureka/
       SPRING_CLOUD_GATEWAY_DISCOVERY_LOCATOR_ENABLED: "true"
     networks:
       - internal
@@ -44,30 +42,29 @@ services:
         condition: service_healthy
       user-service:
         condition: service_healthy
-      lobby-service:
+      game-service:
         condition: service_healthy
       shop-service:
         condition: service_healthy
 
-  lobby-service:
+  game-service:
     build:
-      context: ./lobby-service
+      context: ./game-service
       dockerfile: ../base.Dockerfile
-    container_name: lobby-service
+    container_name: game-service
     environment:
-      LOBBY_SERVICE_PORT: ${LOBBY_SERVICE_PORT}
+      GAME_SERVICE_PORT: ${GAME_SERVICE_PORT}
       SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
-      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:${SERVICE_REGISTRY_PORT}/eureka/
     networks:
       - internal
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:${LOBBY_SERVICE_PORT}/actuator/health || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:${GAME_SERVICE_PORT}/actuator/health || exit 1"]
       interval: 5s
       retries: 5
       start_period: 10s
       timeout: 2s
     expose:
-      - "${LOBBY_SERVICE_PORT}"
+      - "${GAME_SERVICE_PORT}"
     depends_on:
       service-registry:
         condition: service_healthy
@@ -88,7 +85,6 @@ services:
       USER_SERVICE_PORT: ${USER_SERVICE_PORT}
       SHOP_SERVICE_PORT: ${SHOP_SERVICE_PORT}
       SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
-      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:${SERVICE_REGISTRY_PORT}/eureka/
     depends_on:
       service-registry:
         condition: service_healthy
@@ -118,7 +114,6 @@ services:
       USERS_PASSWORD: ${USERS_PASSWORD}
       SHOP_SERVICE_PORT: ${SHOP_SERVICE_PORT}
       SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
-      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:${SERVICE_REGISTRY_PORT}/eureka/
     depends_on:
       service-registry:
         condition: service_healthy
