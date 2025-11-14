@@ -27,11 +27,7 @@ services:
       dockerfile: ../base.Dockerfile
     container_name: gateway-service
     environment:
-      GAME_SERVICE_PORT: ${GAME_SERVICE_PORT}
-      USER_SERVICE_PORT: ${USER_SERVICE_PORT}
-      SHOP_SERVICE_PORT: ${SHOP_SERVICE_PORT}
-      GATEWAY_SERVICE_PORT: ${GATEWAY_SERVICE_PORT}
-      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
+
       SPRING_CLOUD_GATEWAY_DISCOVERY_LOCATOR_ENABLED: "true"
     networks:
       - internal
@@ -52,9 +48,6 @@ services:
       context: ./game-service
       dockerfile: ../base.Dockerfile
     container_name: game-service
-    environment:
-      GAME_SERVICE_PORT: ${GAME_SERVICE_PORT}
-      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
     networks:
       - internal
     healthcheck:
@@ -82,9 +75,6 @@ services:
       USERS_HOST: ${USERS_HOST}
       USERS_USER: ${USERS_USER}
       USERS_PASSWORD: ${USERS_PASSWORD}
-      USER_SERVICE_PORT: ${USER_SERVICE_PORT}
-      SHOP_SERVICE_PORT: ${SHOP_SERVICE_PORT}
-      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
     depends_on:
       service-registry:
         condition: service_healthy
@@ -112,8 +102,6 @@ services:
       USERS_HOST: ${USERS_HOST}
       USERS_USER: ${USERS_USER}
       USERS_PASSWORD: ${USERS_PASSWORD}
-      SHOP_SERVICE_PORT: ${SHOP_SERVICE_PORT}
-      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
     depends_on:
       service-registry:
         condition: service_healthy

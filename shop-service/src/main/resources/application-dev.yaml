@@ -28,8 +28,7 @@ management:
         include: health
 
 server:
-  port: ${SHOP_SERVICE_PORT}
+  port: 0
 
 user-service:
   name: user-service
-  url: http://localhost:${USER_SERVICE_PORT}

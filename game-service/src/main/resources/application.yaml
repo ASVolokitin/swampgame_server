@@ -20,8 +20,7 @@ management:
         include: health
     
 server:
-    port: ${GAME_SERVICE_PORT}
+    port: 0
 
 shop-service:
   host: shop-service
-  port: ${SHOP_SERVICE_PORT}
