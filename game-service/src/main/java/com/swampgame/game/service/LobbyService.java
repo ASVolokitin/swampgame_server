@@ -1,8 +1,7 @@
-package com.swampgame.lobby.service;
+package com.swampgame.game.service;
 
+import com.swampgame.game.dto.request.CreateLobbyRequest;
 import org.springframework.stereotype.Service;
-
-import com.swampgame.lobby.dto.request.CreateLobbyRequest;
 
 @Service
 public class LobbyService {

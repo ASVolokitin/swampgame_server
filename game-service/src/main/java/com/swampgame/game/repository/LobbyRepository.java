@@ -1,4 +1,4 @@
-package com.swampgame.lobby.repository;
+package com.swampgame.game.repository;
 
 import java.util.List;
 import java.util.Optional;

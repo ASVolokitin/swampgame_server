@@ -1,4 +1,4 @@
-package com.swampgame.lobby.controller;
+package com.swampgame.game.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -6,10 +6,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.swampgame.lobby.dto.request.CreateLobbyRequest;
-import com.swampgame.lobby.service.LobbyService;
-
+import com.swampgame.game.dto.request.CreateLobbyRequest;
+import com.swampgame.game.service.LobbyService;
 import lombok.RequiredArgsConstructor;
 
 @RestController

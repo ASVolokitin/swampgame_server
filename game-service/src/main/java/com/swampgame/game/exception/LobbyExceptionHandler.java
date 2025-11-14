@@ -1,4 +1,4 @@
-package com.swampgame.lobby.exception;
+package com.swampgame.game.exception;
 
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.swampgame.common.exception.AbstractExceptionHandler;

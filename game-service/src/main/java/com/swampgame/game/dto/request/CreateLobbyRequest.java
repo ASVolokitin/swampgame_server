@@ -1,4 +1,4 @@
-package com.swampgame.lobby.dto.request;
+package com.swampgame.game.dto.request;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
