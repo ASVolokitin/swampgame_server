@@ -59,6 +59,8 @@ services:
     expose:
       - "${GAME_SERVICE_PORT}"
     depends_on:
+      hazelcast:
+        condition: service_started
       service-registry:
         condition: service_healthy
 
@@ -115,6 +117,18 @@ services:
       timeout: 2s
     expose:
       - "${SHOP_SERVICE_PORT}"
+  
+  hazelcast:
+    image: hazelcast/hazelcast:5.6.0
+    container_name: hazelcast
+    networks:
+    - internal
+    ports:
+    - "5701:5701"
+    volumes:
+    - ./hazelcast_server/hazelcast.xml:/opt/hazelcast/hazelcast.xml
+    environment:
+    - HAZELCAST_CONFIG=/opt/hazelcast/hazelcast.xml
 
   users-db:
     image: postgres:16
