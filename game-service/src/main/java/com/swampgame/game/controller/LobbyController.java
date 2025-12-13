@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.swampgame.game.dto.request.CreateLobbyRequest;
+import com.swampgame.game.api.dto.request.CreateLobbyRequest;
 import com.swampgame.game.service.LobbyService;
 import lombok.RequiredArgsConstructor;
 
