@@ -58,5 +58,5 @@ logging:
     org.springframework.web.reactive.function.client.ExchangeFunctions: DEBUG
     
 server:
-    port: 0
+    port: 8080
 
