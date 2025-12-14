@@ -7,6 +7,23 @@ spring:
 
   cloud:
     gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins:
+              - "https://swamp.lavrentious.ru"
+              - "http://localhost:5173"
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+              - PATCH
+            allowed-headers:
+              - "*"
+            allow-credentials: true
+            max-age: 3600
       server:
         webflux:
           routes:
@@ -32,6 +49,13 @@ spring:
               filters:
                 - RewritePath=/shop/(?<segment>.*), /api/shop/${segment}
                 - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
+            - id: auth-route
+              uri: lb://auth-service
+              predicates:
+                - Path=/auth/**
+              filters:
+                - RewritePath=/auth/(?<segment>.*), /api/auth/${segment}
+                - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
 
 eureka:
   client:
@@ -53,9 +77,9 @@ management:
 
 logging:
   level:
-    org.springframework.cloud.gateway: TRACE
-    reactor.netty.http.client: DEBUG
-    org.springframework.web.reactive.function.client.ExchangeFunctions: DEBUG
+    org.springframework: DEBUG
+    # reactor.netty.http.client: DEBUG
+    # org.springframework.web.reactive.function.client.ExchangeFunctions: DEBUG
     
 server:
     port: 8080
