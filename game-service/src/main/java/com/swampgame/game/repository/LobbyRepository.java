@@ -1,14 +1,11 @@
 package com.swampgame.game.repository;
 
-import java.util.List;
-import java.util.Optional;
+import com.swampgame.game.domain.entity.Lobby;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-import com.swampgame.common.model.Lobby;
+@Repository
+public interface LobbyRepository extends JpaRepository<Lobby, Long> {
 
-public interface LobbyRepository {
-    public Long save(Lobby lobby);
-    public List<Lobby> findAll();
-    public Optional<Lobby> findById(Long id);
-    public Long deleteById(Long userId, Long id);
-
+    
 }
