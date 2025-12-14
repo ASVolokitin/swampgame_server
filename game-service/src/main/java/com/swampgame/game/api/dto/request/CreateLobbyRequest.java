@@ -1,21 +1,28 @@
-package com.swampgame.game.dto.request;
+package com.swampgame.game.api.dto.request;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 public record CreateLobbyRequest(
+
+    String name,
+
+    @NotNull
+    Long hostUserId,
     
     @Min(value = 3)
     @Max(value = 13)
     @NotNull
-    Integer maxPlayersAmount,
+    Integer capacity,
 
     @NotNull
     boolean isPrivate,
 
+    String password,
+
     @Min(value = 5)
     @Max(value = 30)
     @NotNull
-    Integer timeout // in sec
+    Integer moveTimeout // in sec
 ) {}
