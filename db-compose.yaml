@@ -1,0 +1,39 @@
+services:
+  hazelcast:
+    image: hazelcast/hazelcast:5.3
+    container_name: hazelcast-node
+    ports:
+      - "5701:5701"
+    environment:
+      - JAVA_OPTS=-Dhazelcast.local.publicAddress=192.168.1.100:5701
+      - HZ_CLUSTERNAME=dev-cluster
+    volumes:
+      - ./hazelcast.xml:/opt/hazelcast/hazelcast.xml:ro
+    networks:
+      - data-network
+
+  users-db:
+    image: postgres:16
+    container_name: users-db
+    environment:
+      POSTGRES_DB: ${USERS_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      - data-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
+    ports:
+      - "${USERS_PORT}:5432"
+    volumes:
+      - user_db_data:/var/lib/postgresql/data
+
+
+networks:
+  data-network:
+    driver: bridge
+
+volumes:
+  user_db_data:
