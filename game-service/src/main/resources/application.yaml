@@ -28,3 +28,6 @@ shop-service:
 
 user-service:
   name: user-service
+
+hazelcast:
+ config: classpath:hazelcast-client.yaml

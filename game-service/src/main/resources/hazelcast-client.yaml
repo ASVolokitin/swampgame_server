@@ -1,0 +1,14 @@
+hazelcast-client:
+  cluster-name: dev-cluster
+  network:
+    cluster-members:
+      - localhost:5701
+    smart-routing: true
+    connection-timeout: 5000
+  connection-strategy:
+    connection-retry:
+      initial-backoff-millis: 1000
+      max-backoff-millis: 60000
+      multiplier: 2
+      cluster-connect-timeout-millis: 50000
+      jitter: 0.2
