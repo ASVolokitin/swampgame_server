@@ -17,17 +17,4 @@ public class LobbyPass {
     @EmbeddedId
     private LobbyPassId id;
 
-    @MapsId("lobbyId")
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-        name = "lobby_id", 
-        nullable = false
-    )
-    private Lobby lobby;
-
-    public LobbyPass(String lobbyHash, Lobby lobby) {
-        this.id = new LobbyPassId(lobby.getId(), lobbyHash);
-        this.lobby = lobby;
-    }
-
 }
