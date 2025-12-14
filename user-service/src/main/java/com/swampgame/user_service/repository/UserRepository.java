@@ -9,4 +9,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     public Optional<User> findByTelegramId(Long telegramId);
 
+    public Optional<User> findById(Long id);
+
 }
