@@ -1,11 +1,12 @@
 spring:
-    application:
-        name: game-service
-
-    autoconfigure:
-        exclude: 
-        - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
-        - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+  application:
+    name: game-service
+  
+  datasource:
+    url: jdbc:postgresql://localhost:${USERS_PORT}/${USERS_DB}
+    username: ${USERS_USER}
+    password: ${USERS_PASSWORD}
+    driver-class-name: org.postgresql.Driver
 
 eureka:
   client:
@@ -24,3 +25,6 @@ server:
 
 shop-service:
   host: shop-service
+
+user-service:
+  name: user-service
