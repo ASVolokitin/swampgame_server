@@ -1,27 +1,30 @@
 package com.swampgame.game.service;
 
-import com.hazelcast.core.HazelcastInstance;
-import com.hazelcast.map.IMap;
 import com.swampgame.common.dto.user.UserDto;
 import com.swampgame.common.exception.ResourceNotFoundByIdException;
 import com.swampgame.game.api.dto.request.CreateLobbyRequest;
 import com.swampgame.game.api.dto.request.JoinLobbyRequest;
 import com.swampgame.game.domain.entity.Lobby;
-import com.swampgame.game.domain.entity.LobbyCache;
 import com.swampgame.game.domain.entity.LobbyPass;
 import com.swampgame.game.domain.entity.LobbyPassId;
+import com.swampgame.game.domain.model.LobbyCache;
 import com.swampgame.game.exception.InvalidLobbyPasswordException;
 import com.swampgame.game.exception.LobbyNotFoundByIdException;
 import com.swampgame.game.exception.LobbyPasswordNotSetException;
 import com.swampgame.game.feign.IUserClient;
+import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyEvent;
+import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
 import com.swampgame.game.repository.LobbyPassRepository;
 import com.swampgame.game.repository.LobbyRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.statemachine.StateMachine;
+import org.springframework.statemachine.config.StateMachineFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +34,8 @@ public class LobbyService {
     private final LobbyPassRepository lobbyPassRepository;
     private final IUserClient userClient;
     private final LobbyCacheService lobbyCacheService;
+    private final StateMachineFactory<LobbyState, LobbyEvent> lobbyStateMachineFactory;
+    private final Map<Long, Lobby> activeLobbies = new ConcurrentHashMap<>();
 
     private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
@@ -46,16 +51,15 @@ public class LobbyService {
         lobby.setCapacity(request.capacity());
         lobby.setHostUserId(user.getId());
         lobby.setIsPrivate(request.isPrivate());
+        
+        Lobby savedLobby = lobbyRepository.save(lobby);
 
-        Long lobbyId = lobbyRepository.save(lobby).getId();
+        createLobbyCache(savedLobby);
 
-        LobbyCache lobbyCache = new LobbyCache(lobby.getId(), new HashSet<>());
-        lobbyCacheService.put(lobbyId, lobbyCache);
+        if (savedLobby.getIsPrivate())
+            saveLobbyPassword(savedLobby, request.password());
 
-        if (lobby.getIsPrivate())
-            saveLobbyPassword(lobby, request.password());
-
-        return lobbyId;
+        return savedLobby.getId();
     }
 
     private void saveLobbyPassword(Lobby lobby, String rawPassword) {
@@ -63,6 +67,20 @@ public class LobbyService {
         String passHash = encoder.encode(rawPassword);
         LobbyPass lobbyPass = new LobbyPass(new LobbyPassId(lobby.getId(), passHash));
         lobbyPassRepository.save(lobbyPass);
+    }
+
+    private StateMachine<LobbyState, LobbyEvent> createLobbyStateMachine(Lobby lobby) {
+        StateMachine<LobbyState, LobbyEvent> lobbyStateMachine = lobbyStateMachineFactory.getStateMachine(lobby.getId().toString());
+        activeLobbies.put(lobby.getId(), lobby);
+        
+        return lobbyStateMachine;
+    }
+
+    private LobbyCache createLobbyCache(Lobby lobby) {
+        LobbyCache lobbyCache = new LobbyCache(lobby.getId(), createLobbyStateMachine(lobby));
+        lobbyCacheService.put(lobby.getId(), lobbyCache);
+
+        return lobbyCache;
     }
 
     public Lobby getLobbyById(Long id) {
@@ -76,7 +94,7 @@ public class LobbyService {
 
         LobbyCache lobbyCache = lobbyCacheService.get(request.lobbyId());
         if (lobbyCache == null) {
-            lobbyCache = new LobbyCache(lobby.getId(), new HashSet<>());
+            lobbyCache = createLobbyCache(lobby);
         }
 
         if (lobby.getIsPrivate()) {
@@ -93,8 +111,6 @@ public class LobbyService {
     }
 
     public void leaveLobby(Long lobbyId, Long userId) {
-        Lobby lobby = lobbyRepository.findById(lobbyId)
-                .orElseThrow(() -> new LobbyNotFoundByIdException(lobbyId));
 
         LobbyCache cache = Optional.ofNullable(lobbyCacheService.get(lobbyId))
                 .orElseThrow(() -> new LobbyNotFoundByIdException(lobbyId));
