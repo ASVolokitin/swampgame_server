@@ -1,7 +1,7 @@
 package com.swampgame.game.config;
 
-import com.swampgame.game.model.enums.state_machine.room_state_machine.RoomEvent;
-import com.swampgame.game.model.enums.state_machine.room_state_machine.RoomState;
+import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyEvent;
+import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,13 +16,13 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @RequiredArgsConstructor
 @Component
-public class LobbyStateMachineListener extends StateMachineListenerAdapter<RoomState, RoomEvent> {
+public class LobbyStateMachineListener extends StateMachineListenerAdapter<LobbyState, LobbyEvent> {
 
     private final SimpMessagingTemplate messagingTemplate;
 
-    public void stateChanged(State<RoomState, RoomEvent> from, State<RoomState, RoomEvent> to, Long lobbyId) {
-        RoomState fromState = from == null ? null : from.getId();
-        RoomState toState = to == null ? null : to.getId();
+    public void stateChanged(State<LobbyState, LobbyEvent> from, State<LobbyState, LobbyEvent> to, Long lobbyId) {
+        LobbyState fromState = from == null ? null : from.getId();
+        LobbyState toState = to == null ? null : to.getId();
         log.info("Lobby state changed: {} -> {}", fromState, toState);
 
         if (toState != null) {
@@ -31,15 +31,15 @@ public class LobbyStateMachineListener extends StateMachineListenerAdapter<RoomS
     }
 
     @Override
-    public void eventNotAccepted(Message<RoomEvent> event) {
+    public void eventNotAccepted(Message<LobbyEvent> event) {
         log.warn("Event not accepted: {}", event);
     }
 
-    public void stateMachineError(StateMachine<RoomState, RoomEvent> stateMachine, Long lobbyId, Exception exception) {
+    public void stateMachineError(StateMachine<LobbyState, LobbyEvent> stateMachine, Long lobbyId, Exception exception) {
         log.error("State machine error in lobby {}: {}", stateMachine.getId(), exception.getMessage(), exception);
     }
 
-    private void broadcastStateChange(RoomState newState, Long lobbyId) {
+    private void broadcastStateChange(LobbyState newState, Long lobbyId) {
         messagingTemplate.convertAndSend(String.format("/topic/lobbies/%d/state/", lobbyId), newState);
     }
 }

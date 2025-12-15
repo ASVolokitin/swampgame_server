@@ -1,7 +1,7 @@
 package com.swampgame.game.config;
 
-import com.swampgame.game.model.enums.state_machine.room_state_machine.RoomEvent;
-import com.swampgame.game.model.enums.state_machine.room_state_machine.RoomState;
+import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyEvent;
+import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
 import com.swampgame.game.service.LobbyTimerService;
 
 import lombok.RequiredArgsConstructor;
@@ -19,13 +19,13 @@ import java.util.EnumSet;
 @Configuration
 @EnableStateMachineFactory
 @RequiredArgsConstructor
-public class LobbyStateMachineConfig extends EnumStateMachineConfigurerAdapter<RoomState, RoomEvent> {
+public class LobbyStateMachineConfig extends EnumStateMachineConfigurerAdapter<LobbyState, LobbyEvent> {
 
     private final SimpMessagingTemplate messagingTemplate;
     private final LobbyTimerService timerService;
 
     @Override
-    public void configure(StateMachineConfigurationConfigurer<RoomState, RoomEvent> config) throws Exception {
+    public void configure(StateMachineConfigurationConfigurer<LobbyState, LobbyEvent> config) throws Exception {
         config
             .withConfiguration()
             .autoStartup(true)
@@ -33,97 +33,97 @@ public class LobbyStateMachineConfig extends EnumStateMachineConfigurerAdapter<R
     }
 
     @Override
-    public void configure(StateMachineStateConfigurer<RoomState, RoomEvent> states) throws Exception {
+    public void configure(StateMachineStateConfigurer<LobbyState, LobbyEvent> states) throws Exception {
         states
             .withStates()
-            .initial(RoomState.RS_WAITING_FOR_PLAYERS)
-            .states(EnumSet.allOf(RoomState.class));
+            .initial(LobbyState.LS_WAITING_FOR_PLAYERS)
+            .states(EnumSet.allOf(LobbyState.class));
     }
 
     @Override
-    public void configure(StateMachineTransitionConfigurer<RoomState, RoomEvent> transitions) throws Exception {
+    public void configure(StateMachineTransitionConfigurer<LobbyState, LobbyEvent> transitions) throws Exception {
         transitions
             .withExternal()
-                .source(RoomState.RS_WAITING_FOR_PLAYERS)
-                .target(RoomState.RS_COUNTDOWN_BEFORE_START)
-                .event(RoomEvent.RE_COUNTDOWN_BEFORE_START_STARTED)
+                .source(LobbyState.LS_WAITING_FOR_PLAYERS)
+                .target(LobbyState.LS_COUNTDOWN_BEFORE_START)
+                .event(LobbyEvent.LE_COUNTDOWN_BEFORE_START_STARTED)
                 .action(startCountdown())
             .and()
             .withExternal()
-                .source(RoomState.RS_COUNTDOWN_BEFORE_START)
-                .target(RoomState.RS_CHOOSING_CARD)
-                .event(RoomEvent.RE_COUNTDOWN_BEFORE_START_ENDED)
+                .source(LobbyState.LS_COUNTDOWN_BEFORE_START)
+                .target(LobbyState.LS_CHOOSING_CARD)
+                .event(LobbyEvent.LE_COUNTDOWN_BEFORE_START_ENDED)
                 .action(startChoosingTimer())
             .and()
             .withExternal()
-                .source(RoomState.RS_CHOOSING_CARD)
-                .target(RoomState.RS_TRANSFERING_CARD)
-                .event(RoomEvent.RE_COUNTDOWN_CHOOSING_CARD_ENDED)
+                .source(LobbyState.LS_CHOOSING_CARD)
+                .target(LobbyState.LS_TRANSFERING_CARD)
+                .event(LobbyEvent.LE_COUNTDOWN_CHOOSING_CARD_ENDED)
                 .action(transferCards())
             .and()
             .withExternal()
-                .source(RoomState.RS_TRANSFERING_CARD)
-                .target(RoomState.RS_CHOOSING_CARD)
-                .event(RoomEvent.ROUND_COMPLETE)
+                .source(LobbyState.LS_TRANSFERING_CARD)
+                .target(LobbyState.LS_CHOOSING_CARD)
+                .event(LobbyEvent.ROUND_COMPLETE)
                 .action(nextTurn())
             .and()
             .withExternal()
-                .source(RoomState.RS_CHOOSING_CARD)
-                .target(RoomState.RS_FIRST_FOLD_PROCESSING)
-                .event(RoomEvent.RE_FIRST_FOLD_REQUESTED)
+                .source(LobbyState.LS_CHOOSING_CARD)
+                .target(LobbyState.LS_FIRST_FOLD_PROCESSING)
+                .event(LobbyEvent.LE_FIRST_FOLD_REQUESTED)
                 .action(processFirstFold())
             .and()
             .withExternal()
-                .source(RoomState.RS_FIRST_FOLD_PROCESSING)
-                .target(RoomState.RS_WAITING_FOR_OTHERS_TO_FOLD)
-                .event(RoomEvent.RE_FIRST_FOLD_ACCEPTED)
+                .source(LobbyState.LS_FIRST_FOLD_PROCESSING)
+                .target(LobbyState.LS_WAITING_FOR_OTHERS_TO_FOLD)
+                .event(LobbyEvent.LE_FIRST_FOLD_ACCEPTED)
                 .action(notifyOthersToFold())
             .and()
             .withExternal()
-                .source(RoomState.RS_WAITING_FOR_OTHERS_TO_FOLD)
-                .target(RoomState.RS_OTHERS_FOLD_PROCESSING)
-                .event(RoomEvent.RE_OTHERS_FOLD_REGISTERED)
+                .source(LobbyState.LS_WAITING_FOR_OTHERS_TO_FOLD)
+                .target(LobbyState.LS_OTHERS_FOLD_PROCESSING)
+                .event(LobbyEvent.LE_OTHERS_FOLD_REGISTERED)
                 .action(determineLoser())
             .and()
             .withExternal()
-                .source(RoomState.RS_OTHERS_FOLD_PROCESSING)
-                .target(RoomState.RS_SHOWING_RESULTS)
-                .event(RoomEvent.ROUND_COMPLETE)
+                .source(LobbyState.LS_OTHERS_FOLD_PROCESSING)
+                .target(LobbyState.LS_SHOWING_RESULTS)
+                .event(LobbyEvent.ROUND_COMPLETE)
                 .action(showResults());
     }
 
-    private Action<RoomState, RoomEvent> startCountdown() {
+    private Action<LobbyState, LobbyEvent> startCountdown() {
         // return ctx -> timerService.scheduleLobbyCountdown(ctx.getStateMachine().getId());
         return null;
     }
 
-    private Action<RoomState, RoomEvent> startChoosingTimer() {
+    private Action<LobbyState, LobbyEvent> startChoosingTimer() {
         // return ctx -> timerService.scheduleChoosingTimer(ctx.getStateMachine().getId());
         return null;
     }
 
-    private Action<RoomState, RoomEvent> transferCards() {
+    private Action<LobbyState, LobbyEvent> transferCards() {
         // return ctx -> messagingTemplate.convertAndSend("/topic/lobby/" + ctx.getStateMachine().getId(), new LobbyEventPayload());
         return null;
     }
 
-    private Action<RoomState, RoomEvent> nextTurn() {
+    private Action<LobbyState, LobbyEvent> nextTurn() {
         return null;
     }
 
-    private Action<RoomState, RoomEvent> processFirstFold() {
+    private Action<LobbyState, LobbyEvent> processFirstFold() {
         return null;
     }
 
-    private Action<RoomState, RoomEvent> notifyOthersToFold() {
+    private Action<LobbyState, LobbyEvent> notifyOthersToFold() {
         return null;
     }
 
-    private Action<RoomState, RoomEvent> determineLoser() {
+    private Action<LobbyState, LobbyEvent> determineLoser() {
         return null;
     }
 
-    private Action<RoomState, RoomEvent> showResults() {
+    private Action<LobbyState, LobbyEvent> showResults() {
         return null;
     }
 }
