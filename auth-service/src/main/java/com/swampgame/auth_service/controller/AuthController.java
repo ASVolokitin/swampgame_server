@@ -1,4 +1,4 @@
-package com.swampgame.auth_service;
+package com.swampgame.auth_service.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -7,10 +7,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import com.swampgame.auth_service.dto.InitDataRequest;
 import com.swampgame.auth_service.dto.JwtPayload;
 import com.swampgame.auth_service.dto.TelegramUserDto;
+import com.swampgame.auth_service.service.AuthService;
+import com.swampgame.auth_service.service.JwtService;
 
 @RestController
 @RequestMapping("/api/auth")

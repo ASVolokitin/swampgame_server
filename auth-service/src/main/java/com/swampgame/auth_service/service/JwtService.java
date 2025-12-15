@@ -1,5 +1,5 @@
 
-package com.swampgame.auth_service;
+package com.swampgame.auth_service.service;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
