@@ -7,13 +7,14 @@ import com.swampgame.game.exception.PlayerNotInLobbyException;
 import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyEvent;
 import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
 import lombok.Getter;
+import lombok.Setter;
 import org.springframework.statemachine.StateMachine;
 
-import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
 @Getter
+@Setter
 public class LobbyCache {
     private final Long lobbyId;
     private final Set<Long> playerIds;

@@ -11,8 +11,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.swampgame.game.api.dto.request.CreateLobbyRequest;
 import com.swampgame.game.api.dto.request.JoinLobbyRequest;
 import com.swampgame.game.api.dto.request.LeaveLobbyRequest;
+import com.swampgame.game.api.dto.request.StartGameRequest;
 import com.swampgame.game.api.dto.response.CreateLobbyResponse;
 import com.swampgame.game.api.dto.response.JoinLobbyResponse;
+import com.swampgame.game.api.dto.response.StartGameResponse;
 import com.swampgame.game.service.LobbyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -51,6 +53,12 @@ public class LobbyController {
         lobbyService.leaveLobby(request.lobbyId(), request.userId());
         return new ResponseEntity<>(String.format("User %d left the lobby %d", request.userId(), request.lobbyId()),
                 HttpStatus.OK);
+    }
+
+    @PostMapping("/start")
+    public ResponseEntity<?> startGame(@Valid @RequestBody StartGameRequest request) {
+        StartGameResponse response = lobbyService.startGame(request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
 }

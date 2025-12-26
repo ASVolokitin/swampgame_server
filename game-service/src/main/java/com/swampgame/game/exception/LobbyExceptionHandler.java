@@ -46,6 +46,18 @@ public class LobbyExceptionHandler extends AbstractExceptionHandler {
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(AbuseOfAuthorityException.class)
+    public ResponseEntity<?> handleAbuseOfAuthorityException(AbuseOfAuthorityException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "Abuse of authority detected");
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(GameAlreadyStartedException.class)
+    public ResponseEntity<?> handleGameAlreadyStartedException(GameAlreadyStartedException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "Game already started");
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
 
     
 }
