@@ -1,6 +1,7 @@
 package com.swampgame.common.exception;
 
 import com.swampgame.common.dto.response.ErrorResponse;
+import feign.FeignException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -118,5 +119,11 @@ public abstract class AbstractExceptionHandler {
 
         ErrorResponse errorResponse = new ErrorResponse(message, description);
         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(FeignException.class)
+    public ResponseEntity<?> handleFeignException(FeignException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "Unable to process feign request");
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 }
