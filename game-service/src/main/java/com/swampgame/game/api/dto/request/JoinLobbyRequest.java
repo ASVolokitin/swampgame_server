@@ -10,7 +10,6 @@ public record JoinLobbyRequest(
     @NotNull
     Long lobbyId,
 
-    @NotNull
     String password
 ) {
     
