@@ -2,6 +2,7 @@ package com.swampgame.game.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.converter.MessageConversionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.swampgame.common.dto.response.ErrorResponse;
@@ -25,6 +26,12 @@ public class LobbyExceptionHandler extends AbstractExceptionHandler {
     @ExceptionHandler(LobbyNotFoundByIdException.class)
     public ResponseEntity<?> handleLobbyNotFoundByIdException(LobbyNotFoundByIdException exception) {
         ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "Lobby was not found by this ID");
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(LobbyCacheNotFoundByIdException.class)
+    public ResponseEntity<?> handleLobbyCacheNotFoundByIdException(LobbyCacheNotFoundByIdException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "Lobby cache was not found by this ID");
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 
@@ -58,6 +65,11 @@ public class LobbyExceptionHandler extends AbstractExceptionHandler {
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(PlayerDoesNotOwnThisCardException.class)
+    public ResponseEntity<?> handlePlayerDoesNotOwnThisCardException(PlayerDoesNotOwnThisCardException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(exception.getMessage(), "Player does not own this card");
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
 
     
 }

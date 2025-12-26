@@ -3,16 +3,19 @@ package com.swampgame.game.domain.model;
 import com.swampgame.game.domain.LobbyConstants;
 import com.swampgame.game.exception.LobbyCapacityExceededException;
 import com.swampgame.game.exception.PlayerAlreadyInLobbyException;
+import com.swampgame.game.exception.PlayerDoesNotOwnThisCardException;
 import com.swampgame.game.exception.PlayerNotInLobbyException;
 import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.util.ArrayList;
 
 @Getter
 @Setter
+@Slf4j
 public class LobbyCache implements Serializable {
     private Long lobbyId;
     private Long hostUserId;
@@ -58,5 +61,26 @@ public class LobbyCache implements Serializable {
         }
         
         return false;
+    }
+
+    public void selectCard(Long userId, Card chosenCard) {
+        
+        for (Player player : players) {
+            if (player != null && userId.equals(player.getUserId())) {
+
+                for (Card currentCard: player.getHand()) {
+                    if (currentCard == chosenCard) {
+                        player.setSelectedCard(chosenCard);
+                        System.out.println(currentCard);
+                        return;
+                    }
+                }
+                log.info("Card not found in inventory");
+
+                throw new PlayerDoesNotOwnThisCardException(userId, chosenCard);
+                
+            }
+            throw new PlayerNotInLobbyException(userId, lobbyId);
+        }
     }
 }

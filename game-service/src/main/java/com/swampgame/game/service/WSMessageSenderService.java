@@ -21,6 +21,14 @@ public class WSMessageSenderService {
         messagingTemplate.convertAndSend(getLobbyWebSocketTopic(lobbyId), String.format("Player %s left the lobby", getPlayerName(player)));
     }
 
+    public void sendToUser(Long userId, Object message) {
+        messagingTemplate.convertAndSendToUser(
+            userId.toString(),
+            "/queue/notifications",
+            message
+        );
+    }
+
     private String getLobbyWebSocketTopic(Long lobbyId) {
         return String.format("/topic/lobby/%d", lobbyId);
     }

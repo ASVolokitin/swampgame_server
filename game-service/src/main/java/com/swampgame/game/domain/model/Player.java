@@ -17,6 +17,7 @@ public class Player implements Serializable {
     private String displayName;
     private boolean isHost;
     private Card[] hand = new Card[4];
+    private Card selectedCard;
 
     public void giveCard(Card card, byte index) {
         hand[index] = card;
@@ -24,6 +25,10 @@ public class Player implements Serializable {
 
     public Card getCard(byte index) {
         return hand[index];
+    }
+
+    public void setSelectedCard(Card card) {
+        this.selectedCard = card;
     }
 
 }
