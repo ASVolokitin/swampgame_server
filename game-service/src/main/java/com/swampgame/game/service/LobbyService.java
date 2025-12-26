@@ -4,6 +4,8 @@ import com.swampgame.common.dto.user.UserDto;
 import com.swampgame.common.exception.ResourceNotFoundByIdException;
 import com.swampgame.game.api.dto.request.CreateLobbyRequest;
 import com.swampgame.game.api.dto.request.JoinLobbyRequest;
+import com.swampgame.game.api.dto.response.CreateLobbyResponse;
+import com.swampgame.game.api.dto.response.JoinLobbyResponse;
 import com.swampgame.game.domain.entity.Lobby;
 import com.swampgame.game.domain.entity.LobbyPass;
 import com.swampgame.game.domain.entity.LobbyPassId;
@@ -17,16 +19,19 @@ import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyStat
 import com.swampgame.game.repository.LobbyPassRepository;
 import com.swampgame.game.repository.LobbyRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.statemachine.StateMachine;
 import org.springframework.statemachine.config.StateMachineFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class LobbyService {
 
@@ -39,19 +44,23 @@ public class LobbyService {
 
     private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public Long createLobby(CreateLobbyRequest request) {
+    public CreateLobbyResponse createLobby(CreateLobbyRequest request) {
 
+        System.out.println(request.hostUserId());
         UserDto user = (UserDto) userClient.getUserById(request.hostUserId()).getBody();
         if (user == null)
             throw new ResourceNotFoundByIdException("User", request.hostUserId());
-
+        log.info("[LOBBY] got User from User service");
+        log.info(user.toString());
+        
         Lobby lobby = new Lobby();
-        lobby.setName(request.name());
+        log.info(request.name());
+        lobby.setName(configureLobbyName(request.name(), user));
         lobby.setMoveTimeout(request.moveTimeout());
         lobby.setCapacity(request.capacity());
         lobby.setHostUserId(user.getId());
         lobby.setIsPrivate(request.isPrivate());
-        
+
         Lobby savedLobby = lobbyRepository.save(lobby);
 
         createLobbyCache(savedLobby);
@@ -59,7 +68,10 @@ public class LobbyService {
         if (savedLobby.getIsPrivate())
             saveLobbyPassword(savedLobby, request.password());
 
-        return savedLobby.getId();
+        CreateLobbyResponse response = new CreateLobbyResponse(lobby.getId(), getLobbyWebSocketTopic(savedLobby),
+                String.format("[LOBBY] User %d created the lobby %d", user.getId(), lobby.getId()));
+
+        return response;
     }
 
     private void saveLobbyPassword(Lobby lobby, String rawPassword) {
@@ -69,10 +81,17 @@ public class LobbyService {
         lobbyPassRepository.save(lobbyPass);
     }
 
+    private String configureLobbyName(String passedLobbyName, UserDto user) {
+        if (passedLobbyName != null) return passedLobbyName;
+        if (user.getUsername() == null) return "Room of " + user.getId();
+        else return "Room of " + user.getUsername();
+    }
+
     private StateMachine<LobbyState, LobbyEvent> createLobbyStateMachine(Lobby lobby) {
-        StateMachine<LobbyState, LobbyEvent> lobbyStateMachine = lobbyStateMachineFactory.getStateMachine(lobby.getId().toString());
+        StateMachine<LobbyState, LobbyEvent> lobbyStateMachine = lobbyStateMachineFactory
+                .getStateMachine(lobby.getId().toString());
         activeLobbies.put(lobby.getId(), lobby);
-        
+
         return lobbyStateMachine;
     }
 
@@ -83,12 +102,20 @@ public class LobbyService {
         return lobbyCache;
     }
 
+    private String getLobbyWebSocketTopic(Lobby lobby) {
+        return String.format("/topic/lobby/%d", lobby.getId());
+    }
+
     public Lobby getLobbyById(Long id) {
         return lobbyRepository.findById(id)
                 .orElseThrow(() -> new LobbyNotFoundByIdException(id));
     }
 
-    public Long joinLobby(JoinLobbyRequest request) {
+    public List<Lobby> getAllLobbies() {
+        return lobbyRepository.findAll();
+    }
+
+    public JoinLobbyResponse joinLobby(JoinLobbyRequest request) {
         Lobby lobby = lobbyRepository.findById(request.lobbyId())
                 .orElseThrow(() -> new LobbyNotFoundByIdException(request.lobbyId()));
 
@@ -98,7 +125,7 @@ public class LobbyService {
         }
 
         if (lobby.getIsPrivate()) {
-            LobbyPass pass = lobbyPassRepository.findByLobbyId(lobby.getId())
+            LobbyPass pass = lobbyPassRepository.findById_LobbyId(lobby.getId())
                     .orElseThrow(() -> new LobbyPasswordNotSetException(lobby.getId()));
             if (!encoder.matches(request.password(), pass.getId().getLobbyHash())) {
                 throw new InvalidLobbyPasswordException();
@@ -107,7 +134,10 @@ public class LobbyService {
 
         lobbyCache.addPlayer(request.userId(), lobby.getCapacity());
         lobbyCacheService.put(lobby.getId(), lobbyCache);
-        return lobby.getId();
+
+        JoinLobbyResponse response = new JoinLobbyResponse(lobby.getId(), getLobbyWebSocketTopic(lobby),
+                String.format("User %d joined the lobby %d", request.userId(), request.lobbyId()));
+        return response;
     }
 
     public void leaveLobby(Long lobbyId, Long userId) {
