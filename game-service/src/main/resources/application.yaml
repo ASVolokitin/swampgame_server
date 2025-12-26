@@ -21,7 +21,7 @@ management:
         include: health
     
 server:
-    port: 0
+    port: 3333
 
 shop-service:
   host: shop-service
