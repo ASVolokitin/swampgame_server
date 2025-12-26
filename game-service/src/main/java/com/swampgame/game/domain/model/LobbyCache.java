@@ -4,45 +4,59 @@ import com.swampgame.game.domain.LobbyConstants;
 import com.swampgame.game.exception.LobbyCapacityExceededException;
 import com.swampgame.game.exception.PlayerAlreadyInLobbyException;
 import com.swampgame.game.exception.PlayerNotInLobbyException;
-import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyEvent;
 import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.statemachine.StateMachine;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.io.Serializable;
+import java.util.ArrayList;
 
 @Getter
 @Setter
-public class LobbyCache {
-    private final Long lobbyId;
-    private final Set<Long> playerIds;
-    // private final StateMachine<LobbyState, LobbyEvent> lobbyStateMachine;
+public class LobbyCache implements Serializable {
+    private Long lobbyId;
+    private Long hostUserId;
+    private ArrayList<Player> players;
+    private byte capacity;
     private LobbyState lobbyState;
     
     private Long initGameStartTimestamp;
     private Long lastMoveTimestamp;
 
-    public LobbyCache(Long lobbyId, StateMachine<LobbyState, LobbyEvent> lobbyStateMachine) {
+    public LobbyCache(Long lobbyId, Long hostUserId, byte capacity) {
         this.lobbyId = lobbyId;
-        this.playerIds = new HashSet<>();
-        // this.lobbyStateMachine = lobbyStateMachine;
+        this.hostUserId = hostUserId;
+        this.players = new ArrayList<>();
+        this.capacity = capacity;
     }
 
-    public boolean addPlayer(Long userId, int capacity) {
-        if (playerIds.size() >= LobbyConstants.MAX_CAPACITY) {
+    public boolean addPlayer(Player player) {
+        if (players.size() >= LobbyConstants.MAX_CAPACITY) {
             throw new LobbyCapacityExceededException(lobbyId, capacity);
         }
-        if (!playerIds.add(userId)) {
-            throw new PlayerAlreadyInLobbyException(userId, lobbyId);
+        if (!players.add(player)) {
+            throw new PlayerAlreadyInLobbyException(player.getUserId(), lobbyId);
         }
         return true;
     }
 
     public void removePlayer(Long userId) {
-        if (!playerIds.remove(userId)) {
+        if (!players.remove(userId)) {
             throw new PlayerNotInLobbyException(userId, lobbyId);
         }
+    }
+
+    public boolean containsPlayer(Long userId) {
+        if (userId == null || players == null || players.isEmpty()) {
+            return false;
+        }
+        
+        for (Player player : players) {
+            if (player != null && userId.equals(player.getUserId())) {
+                return true;
+            }
+        }
+        
+        return false;
     }
 }

@@ -15,7 +15,15 @@ public class Player implements Serializable {
     private Long userId;
     private Long lobbyId;
     private String displayName;
-    private boolean host;
+    private boolean isHost;
     private Card[] hand = new Card[4];
+
+    public void giveCard(Card card, byte index) {
+        hand[index] = card;
+    }
+
+    public Card getCard(byte index) {
+        return hand[index];
+    }
 
 }

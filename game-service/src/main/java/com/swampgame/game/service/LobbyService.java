@@ -12,22 +12,21 @@ import com.swampgame.game.domain.entity.Lobby;
 import com.swampgame.game.domain.entity.LobbyPass;
 import com.swampgame.game.domain.entity.LobbyPassId;
 import com.swampgame.game.domain.model.LobbyCache;
+import com.swampgame.game.domain.model.Player;
 import com.swampgame.game.enums.LobbyAction;
 import com.swampgame.game.exception.AbuseOfAuthorityException;
 import com.swampgame.game.exception.GameAlreadyStartedException;
 import com.swampgame.game.exception.InvalidLobbyPasswordException;
+import com.swampgame.game.exception.LobbyCacheNotFoundByIdException;
 import com.swampgame.game.exception.LobbyNotFoundByIdException;
 import com.swampgame.game.exception.LobbyPasswordNotSetException;
+import com.swampgame.game.exception.PlayerAlreadyInLobbyException;
 import com.swampgame.game.feign.IUserClient;
-import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyEvent;
-import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
 import com.swampgame.game.repository.LobbyPassRepository;
 import com.swampgame.game.repository.LobbyRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.statemachine.StateMachine;
-import org.springframework.statemachine.config.StateMachineFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -45,8 +44,8 @@ public class LobbyService {
     private final LobbyPassRepository lobbyPassRepository;
     private final IUserClient userClient;
     private final LobbyCacheService lobbyCacheService;
+    private final GameService gameService;
     private final WSMessageSenderService wsNotificationService;
-    private final StateMachineFactory<LobbyState, LobbyEvent> lobbyStateMachineFactory;
     private final Map<Long, Lobby> activeLobbies = new ConcurrentHashMap<>();
 
     private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
@@ -85,6 +84,8 @@ public class LobbyService {
                 String.format("[LOBBY] User %d created the lobby %d", hostUser.getId(), lobby.getId()),
                 LobbyAction.LOBBY_CREATED);
 
+        joinLobby(new JoinLobbyRequest(request.hostUserId(), lobby.getId(), request.password()));
+
         return response;
     }
 
@@ -104,16 +105,16 @@ public class LobbyService {
             return "Room of " + user.getUsername();
     }
 
-    private StateMachine<LobbyState, LobbyEvent> createLobbyStateMachine(Lobby lobby) {
-        StateMachine<LobbyState, LobbyEvent> lobbyStateMachine = lobbyStateMachineFactory
-                .getStateMachine(lobby.getId().toString());
-        activeLobbies.put(lobby.getId(), lobby);
+    // private StateMachine<LobbyState, LobbyEvent> createLobbyStateMachine(Lobby lobby) {
+    //     StateMachine<LobbyState, LobbyEvent> lobbyStateMachine = lobbyStateMachineFactory
+    //             .getStateMachine(lobby.getId().toString());
+    //     activeLobbies.put(lobby.getId(), lobby);
 
-        return lobbyStateMachine;
-    }
+    //     return lobbyStateMachine;
+    // }
 
     private LobbyCache createLobbyCache(Lobby lobby) {
-        LobbyCache lobbyCache = new LobbyCache(lobby.getId(), createLobbyStateMachine(lobby));
+        LobbyCache lobbyCache = new LobbyCache(lobby.getId(), lobby.getHostUserId(), lobby.getCapacity());
         lobbyCacheService.put(lobby.getId(), lobbyCache);
 
         return lobbyCache;
@@ -140,9 +141,9 @@ public class LobbyService {
                 .orElseThrow(() -> new LobbyNotFoundByIdException(request.lobbyId()));
 
         LobbyCache lobbyCache = lobbyCacheService.get(request.lobbyId());
-        if (lobbyCache == null) {
-            lobbyCache = createLobbyCache(lobby);
-        }
+        if (lobbyCache == null) throw new LobbyCacheNotFoundByIdException(lobby.getId());
+
+        if (lobbyCache.containsPlayer(request.userId())) throw new PlayerAlreadyInLobbyException(user.getId(), lobby.getId());
 
         if (lobby.getIsPrivate()) {
             LobbyPass pass = lobbyPassRepository.findById_LobbyId(lobby.getId())
@@ -152,7 +153,14 @@ public class LobbyService {
             }
         }
 
-        lobbyCache.addPlayer(request.userId(), lobby.getCapacity());
+        Player player = new Player();
+        player.setUserId(user.getId());
+        player.setLobbyId(lobby.getId());
+        player.setDisplayName("DFG");
+        player.setHost(lobby.getHostUserId() == user.getId());
+
+
+        lobbyCache.addPlayer(player);
         lobbyCacheService.put(lobby.getId(), lobbyCache);
 
         JoinLobbyResponse response = new JoinLobbyResponse(lobby.getId(), getLobbyWebSocketTopic(lobby),
@@ -173,7 +181,7 @@ public class LobbyService {
 
         cache.removePlayer(userId);
 
-        if (cache.getPlayerIds().isEmpty()) {
+        if (cache.getPlayers().isEmpty()) {
             lobbyCacheService.remove(lobbyId);
         } else {
             lobbyCacheService.put(lobbyId, cache);
@@ -193,12 +201,14 @@ public class LobbyService {
                             request.hostUserId()));
 
         LobbyCache cache = Optional.ofNullable(lobbyCacheService.get(request.lobbyId()))
-                .orElseThrow(() -> new LobbyNotFoundByIdException(request.lobbyId()));
+                .orElseThrow(() -> new LobbyCacheNotFoundByIdException(request.lobbyId()));
         
         if (cache.getInitGameStartTimestamp() != null) throw new GameAlreadyStartedException(lobby.getId());
 
         cache.setInitGameStartTimestamp(Instant.now().toEpochMilli());
         lobbyCacheService.put(lobby.getId(), cache);
+
+        gameService.startGame(lobby.getId());
 
         return new StartGameResponse(request.lobbyId(),
                 String.format("Game started in the lobby %d", request.lobbyId()),
