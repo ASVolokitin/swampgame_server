@@ -4,13 +4,6 @@ import static com.swampgame.common.utils.ResponseBuilder.successfulCreationById;
 import static com.swampgame.common.utils.ResponseBuilder.successfulDeletionById;
 import static com.swampgame.common.utils.ResponseBuilder.successfulUpdateById;
 
-import com.swampgame.common.dto.response.Response;
-import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
-import com.swampgame.user_service.dto.request.CreateUserRequest;
-import com.swampgame.user_service.dto.request.PatchUserRequest;
-import com.swampgame.user_service.service.UserService;
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,11 +15,23 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.swampgame.common.dto.response.Response;
+import com.swampgame.common.dto.user.UserDto;
+import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
+import com.swampgame.user_service.dto.request.CreateUserRequest;
+import com.swampgame.user_service.dto.request.GetOrCreateByTgIdRequest;
+import com.swampgame.user_service.dto.request.PatchUserRequest;
+import com.swampgame.user_service.model.User;
+import com.swampgame.user_service.service.UserService;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
-    
+
     private final UserService userService;
 
     @GetMapping("/")
@@ -42,6 +47,12 @@ public class UserController {
     @GetMapping("/by-tg/{telegramId}")
     public ResponseEntity<?> getUserByTelegramId(@PathVariable Long telegramId) {
         return new ResponseEntity<>(userService.getUserByTelegramId(telegramId).toUserDto(), HttpStatus.OK);
+    }
+
+    @PostMapping("/by-tg/create-or-fetch/")
+    public UserDto getOrCreateByTelegramId(@Valid @RequestBody GetOrCreateByTgIdRequest request) {
+        User user = userService.getOrCreateByTelegramId(request.telegramId(), request.username());
+        return user.toUserDto();
     }
 
     @DeleteMapping("/{id}")
@@ -71,6 +82,9 @@ public class UserController {
     @PostMapping("/by-tg/increase_balance/")
     public ResponseEntity<?> increaseBalance(@Valid @RequestBody IncreaseUserBalanceRequest request) {
         userService.increaseBalance(request);
-        return new ResponseEntity<>(new Response(String.format("Balance of user %d was increased by %d", request.telegramId(), request.delta())), HttpStatus.OK);
+        return new ResponseEntity<>(
+                new Response(
+                        String.format("Balance of user %d was increased by %d", request.telegramId(), request.delta())),
+                HttpStatus.OK);
     }
 }

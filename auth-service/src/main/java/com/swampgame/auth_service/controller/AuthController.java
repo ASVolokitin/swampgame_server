@@ -7,11 +7,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.swampgame.auth_service.dto.GetOrCreateByTgIdRequest;
 import com.swampgame.auth_service.dto.InitDataRequest;
 import com.swampgame.auth_service.dto.JwtPayload;
 import com.swampgame.auth_service.dto.TelegramUserDto;
+import com.swampgame.auth_service.feign.IUserClient;
 import com.swampgame.auth_service.service.AuthService;
 import com.swampgame.auth_service.service.JwtService;
+import com.swampgame.common.dto.user.UserDto;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -19,10 +23,12 @@ import com.swampgame.auth_service.service.JwtService;
 public class AuthController {
   private final AuthService authService;
   private final JwtService jwtService;
+  private final IUserClient userClient;
 
-  public AuthController(AuthService authService, JwtService jwtService) {
+  public AuthController(AuthService authService, JwtService jwtService, IUserClient userClient) {
     this.authService = authService;
     this.jwtService = jwtService;
+    this.userClient = userClient;
   }
 
   @GetMapping({ "/", "" })
@@ -52,8 +58,18 @@ public class AuthController {
       return ResponseEntity.status(400).body("Missing Telegram user info");
     }
     JwtPayload payload = new JwtPayload();
-    payload.setId(0); // TODO: find user (swamp user) by telegram user id
+
+    System.out.println("getting user by telegram id: " + telegramUser.getId());
+
+    String username = telegramUser.getUsername() == null ? telegramUser.getFirst_name() : telegramUser.getUsername();
+    UserDto user = userClient.getOrCreateByTelegramId(
+        new GetOrCreateByTgIdRequest(telegramUser.getId(), username));
+
+    System.out.println("got user: " + user);
+
+    payload.setId(user.getId());
     payload.setTelegramUser(telegramUser);
+
     String jwt = this.jwtService.issue(payload);
     return ResponseEntity.ok(jwt);
   }

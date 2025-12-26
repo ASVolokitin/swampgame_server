@@ -1,22 +1,25 @@
 package com.swampgame.user_service.service;
 
+import java.util.List;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
 import com.swampgame.user_service.dto.request.CreateUserRequest;
 import com.swampgame.user_service.dto.request.PatchUserRequest;
 import com.swampgame.user_service.exception.UserNotFoundByTelegramIdException;
 import com.swampgame.user_service.model.User;
 import com.swampgame.user_service.repository.UserRepository;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class UserService {
-    
+
     private final UserRepository userRepository;
 
     public List<User> getAllUsers() {
@@ -25,12 +28,12 @@ public class UserService {
 
     public User getUserById(Long id) {
         return userRepository.findById(id)
-        .orElseThrow(() -> new UserNotFoundByTelegramIdException(id));
+                .orElseThrow(() -> new UserNotFoundByTelegramIdException(id));
     }
 
     public User getUserByTelegramId(Long id) {
         return userRepository.findByTelegramId(id)
-        .orElseThrow(() -> new UserNotFoundByTelegramIdException(id));
+                .orElseThrow(() -> new UserNotFoundByTelegramIdException(id));
     }
 
     public void deleteUserById(Long id) {
@@ -45,12 +48,11 @@ public class UserService {
 
     public Long createUser(CreateUserRequest request) {
         User user = new User(
-            request.telegramId(),
-            request.username() == null ? "Stripizdrik" : request.username(),
-            1,
-            0,
-            0L
-        );
+                request.telegramId(),
+                request.username() == null ? "Stripizdrik" : request.username(),
+                1,
+                0,
+                0L);
 
         user = userRepository.save(user);
 
@@ -61,10 +63,14 @@ public class UserService {
 
         User user = getUserByTelegramId(request.telegramId());
 
-        if (request.username() != null) user.setUsername(request.username());
-        if (request.level() != null) user.setLevel(request.level());
-        if (request.xp() != null) user.setXp(request.xp());
-        if (request.balance() != null) user.setBalance(request.balance());
+        if (request.username() != null)
+            user.setUsername(request.username());
+        if (request.level() != null)
+            user.setLevel(request.level());
+        if (request.xp() != null)
+            user.setXp(request.xp());
+        if (request.balance() != null)
+            user.setBalance(request.balance());
 
         userRepository.save(user);
 
@@ -78,5 +84,28 @@ public class UserService {
         userRepository.save(user);
 
         return user.getId();
+    }
+
+    @Transactional
+    public User getOrCreateByTelegramId(Long telegramId, String username) {
+        return userRepository.findByTelegramId(telegramId)
+                .orElseGet(() -> createAndFetchUser(telegramId, username));
+    }
+
+    private User createAndFetchUser(Long telegramId, String username) {
+        try {
+            User user = new User(
+                    telegramId,
+                    username == null ? "Stripizdrik" : username,
+                    1,
+                    0,
+                    0L);
+            return userRepository.save(user);
+        } catch (DataIntegrityViolationException e) {
+            // 2. кто-то создал пользователя параллельно
+            return userRepository.findByTelegramId(telegramId)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "User with telegramId " + telegramId + " was created concurrently but not found"));
+        }
     }
 }
