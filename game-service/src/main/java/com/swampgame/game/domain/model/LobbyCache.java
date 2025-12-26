@@ -31,6 +31,7 @@ public class LobbyCache implements Serializable {
         this.hostUserId = hostUserId;
         this.players = new ArrayList<>();
         this.capacity = capacity;
+        this.lobbyState = LobbyState.LS_WAITING_FOR_PLAYERS;
     }
 
     public boolean addPlayer(Player player) {
