@@ -5,12 +5,16 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.swampgame.game.api.dto.request.CreateLobbyRequest;
 import com.swampgame.game.api.dto.request.JoinLobbyRequest;
 import com.swampgame.game.api.dto.request.LeaveLobbyRequest;
+import com.swampgame.game.api.dto.response.CreateLobbyResponse;
+import com.swampgame.game.api.dto.response.JoinLobbyResponse;
 import com.swampgame.game.service.LobbyService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -22,7 +26,7 @@ public class LobbyController {
 
     @GetMapping(path = "/")
     public ResponseEntity<?> getAllLobbies() {
-        return new ResponseEntity<>("All lobbies list", HttpStatus.OK);
+        return new ResponseEntity<>(lobbyService.getAllLobbies(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
@@ -31,23 +35,22 @@ public class LobbyController {
     }
 
     @PostMapping(path = "/create")
-    public ResponseEntity<?> createLobby(CreateLobbyRequest request) {
-        Long lobbyId = lobbyService.createLobby(request);
-        return new ResponseEntity<>(String.format("Created new lobby with id %d", lobbyId), HttpStatus.OK);
+    public ResponseEntity<?> createLobby(@Valid @RequestBody CreateLobbyRequest request) {
+        CreateLobbyResponse response = lobbyService.createLobby(request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PostMapping(path = "/join")
-    public ResponseEntity<?> joinLobby(JoinLobbyRequest request) {
-        lobbyService.joinLobby(request);
-        return new ResponseEntity<>(String.format("User %d joined the lobby %d", request.userId(), request.lobbyId()),
-                HttpStatus.OK);
+    public ResponseEntity<?> joinLobby(@Valid @RequestBody JoinLobbyRequest request) {
+        JoinLobbyResponse response = lobbyService.joinLobby(request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PostMapping("/leave")
-    public ResponseEntity<?> leaveLobby(LeaveLobbyRequest request) {
+    public ResponseEntity<?> leaveLobby(@Valid @RequestBody LeaveLobbyRequest request) {
         lobbyService.leaveLobby(request.lobbyId(), request.userId());
         return new ResponseEntity<>(String.format("User %d left the lobby %d", request.userId(), request.lobbyId()),
                 HttpStatus.OK);
-}
+    }
 
 }
