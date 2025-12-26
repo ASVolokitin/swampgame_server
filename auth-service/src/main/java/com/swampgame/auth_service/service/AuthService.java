@@ -19,10 +19,7 @@ public class AuthService {
     if (params == null || params.isEmpty() || datacheck == null || datacheck.isBlank()) {
       return false;
     }
-    System.out.println("Params:");
-    for (Map.Entry<String, String> entry : params.entrySet()) {
-      System.out.println(entry.getKey() + ": " + entry.getValue());
-    }
+
     String hash = params.get("hash");
     if (hash == null || hash.isBlank()) {
       return false;

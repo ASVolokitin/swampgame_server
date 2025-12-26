@@ -59,13 +59,9 @@ public class AuthController {
     }
     JwtPayload payload = new JwtPayload();
 
-    System.out.println("getting user by telegram id: " + telegramUser.getId());
-
     String username = telegramUser.getUsername() == null ? telegramUser.getFirst_name() : telegramUser.getUsername();
     UserDto user = userClient.getOrCreateByTelegramId(
         new GetOrCreateByTgIdRequest(telegramUser.getId(), username));
-
-    System.out.println("got user: " + user);
 
     payload.setId(user.getId());
     payload.setTelegramUser(telegramUser);
