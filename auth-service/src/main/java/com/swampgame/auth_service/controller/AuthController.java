@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.swampgame.auth_service.dto.AuthResponse;
 import com.swampgame.auth_service.dto.GetOrCreateByTgIdRequest;
 import com.swampgame.auth_service.dto.InitDataRequest;
 import com.swampgame.auth_service.dto.JwtPayload;
@@ -67,7 +68,12 @@ public class AuthController {
     payload.setTelegramUser(telegramUser);
 
     String jwt = this.jwtService.issue(payload);
-    return ResponseEntity.ok(jwt);
+
+    var response = new AuthResponse();
+    response.setId(user.getId());
+    response.setTelegramId(telegramUser.getId());
+    response.setJwt(jwt);
+    return ResponseEntity.ok(response);
   }
 
   // validate jwt
