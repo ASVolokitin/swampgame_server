@@ -36,6 +36,11 @@ public class LobbyController {
         return new ResponseEntity<>(lobbyService.getLobbyById(id), HttpStatus.OK); // TODO: toLobbyDto
     }
 
+    @GetMapping("/cache/{lobbyId}")
+    public ResponseEntity<?> getLobbyСacheById(@PathVariable Long lobbyId) {
+        return new ResponseEntity<>(lobbyService.getLobbyCacheByLobbyId(lobbyId), HttpStatus.OK);
+    }
+
     @PostMapping(path = "/create")
     public ResponseEntity<?> createLobby(@Valid @RequestBody CreateLobbyRequest request) {
         CreateLobbyResponse response = lobbyService.createLobby(request);

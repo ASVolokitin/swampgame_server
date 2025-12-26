@@ -129,6 +129,12 @@ public class LobbyService {
                 .orElseThrow(() -> new LobbyNotFoundByIdException(id));
     }
 
+    public LobbyCache getLobbyCacheByLobbyId(Long lobbyId) {
+        LobbyCache lobbyCache = lobbyCacheService.get(lobbyId);
+        if (lobbyCache == null) throw new LobbyCacheNotFoundByIdException(lobbyId);
+        return lobbyCache;
+    }
+
     public List<Lobby> getAllLobbies() {
         return lobbyRepository.findAll();
     }
