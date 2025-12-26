@@ -11,12 +11,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.swampgame.auth_service.dto.AuthResponse;
 import com.swampgame.auth_service.dto.GetOrCreateByTgIdRequest;
 import com.swampgame.auth_service.dto.InitDataRequest;
-import com.swampgame.auth_service.dto.JwtPayload;
-import com.swampgame.auth_service.dto.TelegramUserDto;
 import com.swampgame.auth_service.feign.IUserClient;
 import com.swampgame.auth_service.service.AuthService;
-import com.swampgame.auth_service.service.JwtService;
 import com.swampgame.common.dto.user.UserDto;
+import com.swampgame.common.jwt.JwtService;
+import com.swampgame.common.jwt.models.JwtPayload;
+import com.swampgame.common.jwt.models.TelegramUserDto;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -80,7 +80,7 @@ public class AuthController {
   @PostMapping({ "/validate", "/validate/" })
   public ResponseEntity<?> validateJwt(@RequestBody String jwt) {
     try {
-      this.jwtService.validate(jwt);
+      this.jwtService.parseAndValidate(jwt);
     } catch (Exception e) {
       return ResponseEntity.status(401).body(e.getMessage());
     }

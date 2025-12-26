@@ -1,5 +1,4 @@
-
-package com.swampgame.auth_service.service;
+package com.swampgame.common.jwt;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
@@ -9,18 +8,15 @@ import java.util.Map;
 import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.swampgame.auth_service.dto.JwtPayload;
+import com.swampgame.common.jwt.models.JwtPayload;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
-@Service
 public class JwtService {
 
   private final SecretKey key;
@@ -51,29 +47,24 @@ public class JwtService {
     }
   }
 
-  public JwtPayload parse(String token) {
-    Claims claims = Jwts.parser()
-        .verifyWith(key)
-        .build()
-        .parseSignedClaims(token)
-        .getPayload();
-
-    return mapper.convertValue(claims, JwtPayload.class);
-  }
-
-  public boolean validate(String token) {
+  public JwtPayload parseAndValidate(String token) {
     try {
-      Jwts.parser()
+      Claims claims = Jwts.parser()
           .verifyWith(key)
           .build()
-          .parseSignedClaims(token);
-      return true;
+          .parseSignedClaims(token)
+          .getPayload();
+
+      return mapper.convertValue(claims, JwtPayload.class);
+
     } catch (ExpiredJwtException e) {
-      throw new RuntimeException("JWT expired", e);
-    } catch (JwtException e) {
-      throw new RuntimeException("Invalid JWT", e);
+      throw new JWTException("JWT expired", e);
+    } catch (io.jsonwebtoken.JwtException e) {
+      throw new JWTException("Invalid JWT", e);
     } catch (Exception e) {
-      throw new RuntimeException("Failed to parse JWT", e);
+      System.out.println(e.getMessage());
+      System.out.println(e.getCause());
+      throw new JWTException("Failed to parse JWT", e);
     }
   }
 

@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.swampgame.common.jwt.models.TelegramUserDto;
 
 import jakarta.validation.constraints.NotBlank;
 

@@ -1,4 +1,4 @@
-package com.swampgame.auth_service.dto;
+package com.swampgame.common.jwt.models;
 
 import lombok.Data;
 
