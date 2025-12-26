@@ -17,15 +17,16 @@ import java.util.Set;
 public class LobbyCache {
     private final Long lobbyId;
     private final Set<Long> playerIds;
-    private final StateMachine<LobbyState, LobbyEvent> lobbyStateMachine;
+    // private final StateMachine<LobbyState, LobbyEvent> lobbyStateMachine;
+    private LobbyState lobbyState;
     
-    private Instant initGameStartTimestamp;
-    private Instant lastMoveTimestamp;
+    private Long initGameStartTimestamp;
+    private Long lastMoveTimestamp;
 
     public LobbyCache(Long lobbyId, StateMachine<LobbyState, LobbyEvent> lobbyStateMachine) {
         this.lobbyId = lobbyId;
         this.playerIds = new HashSet<>();
-        this.lobbyStateMachine = lobbyStateMachine;
+        // this.lobbyStateMachine = lobbyStateMachine;
     }
 
     public boolean addPlayer(Long userId, int capacity) {
