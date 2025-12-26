@@ -40,7 +40,7 @@ public class Lobby {
     @Min(3) 
     @Max(13)
     @NotNull
-    private Integer capacity;
+    private byte capacity;
 
     @Column(name = "is_private", nullable = false)
     @NotNull

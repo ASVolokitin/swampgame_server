@@ -14,7 +14,7 @@ public record CreateLobbyRequest(
     @Min(value = 3)
     @Max(value = 13)
     @NotNull
-    Integer capacity,
+    byte capacity,
 
     @NotNull
     boolean isPrivate,
