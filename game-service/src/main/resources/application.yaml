@@ -31,3 +31,8 @@ user-service:
 
 hazelcast:
  config: classpath:hazelcast-client.yaml
+ host: localhost
+ port: 5701
+#  serialization:
+#     compact-serialization:
+#       enabled: false
