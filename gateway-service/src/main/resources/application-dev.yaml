@@ -34,6 +34,13 @@ spring:
               filters:
                 - RewritePath=/lobbies/(?<segment>.*), /api/lobbies/${segment}
                 - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
+            - id: me-route
+              uri: lb://game-service
+              predicates:
+                - Path=/me/**
+              filters:
+                - RewritePath=/me/(?<segment>.*), /api/me/${segment}
+                - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
             - id: users-route
               uri: lb://user-service
               predicates:

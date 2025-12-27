@@ -1,16 +1,18 @@
 package com.swampgame.game.service;
 
+import java.util.Collection;
+
+import org.springframework.stereotype.Service;
+
 import com.hazelcast.config.IndexType;
 import com.hazelcast.core.HazelcastInstance;
 import com.hazelcast.map.IMap;
 import com.hazelcast.query.Predicates;
 import com.swampgame.game.domain.model.LobbyCache;
+
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
-import java.util.Collection;
 
 @Service
 @Slf4j
@@ -59,4 +61,7 @@ public class LobbyCacheService {
         return lobbyCacheMap.values(Predicates.equal("hostUserId", hostId));
     }
 
+    public Collection<LobbyCache> getAll() {
+        return lobbyCacheMap.values();
+    }
 }
