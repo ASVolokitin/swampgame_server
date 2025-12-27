@@ -17,20 +17,15 @@ import com.swampgame.common.dto.user.UserDto;
 import com.swampgame.common.jwt.JwtService;
 import com.swampgame.common.jwt.models.JwtPayload;
 import com.swampgame.common.jwt.models.TelegramUserDto;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/auth")
-@Validated
+@RequiredArgsConstructor
 public class AuthController {
   private final AuthService authService;
   private final JwtService jwtService;
   private final IUserClient userClient;
-
-  public AuthController(AuthService authService, JwtService jwtService, IUserClient userClient) {
-    this.authService = authService;
-    this.jwtService = jwtService;
-    this.userClient = userClient;
-  }
 
   @GetMapping({ "/", "" })
   public String healthCheck() {
