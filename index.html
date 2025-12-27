@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WebSocket Private Messages Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+</head>
+<body>
+    <h1>Private Messages Test</h1>
+
+    <label>Your userId: <input type="text" id="userId" value="123"></label>
+    <button onclick="connect()">Connect</button>
+    <button onclick="disconnect()" style="margin-left: 10px;">Disconnect</button>
+    <span id="status" style="margin-left: 10px; color: red;">Disconnected</span>
+
+    <div>
+        <h2>Send message</h2>
+        <label>Target userId: <input type="text" id="targetUserId" value="456"></label><br>
+        <label>Message: <input type="text" id="message" value="Hello!"></label><br>
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <div>
+        <h2>Incoming messages:</h2>
+        <ul id="messages"></ul>
+    </div>
+
+    <script>
+        let stompClient = null;
+        let connected = false;
+
+        function connect() {
+            const userId = document.getElementById("userId").value;
+            
+            if (!userId) {
+                alert("Please enter your User ID");
+                return;
+            }
+            
+            const socket = new SockJS('http://localhost:3333/ws');
+            
+            stompClient = Stomp.over(socket);
+            
+            stompClient.debug = null;
+            
+            console.log('Connecting as user: ' + userId);
+            
+            stompClient.connect({
+                'userId': userId,
+                'token': 'abc',
+                'custom-header': 'value'
+            }, function (frame) {
+                console.log('Connected: ' + frame);
+                connected = true;
+                updateStatus('Connected', 'green');
+                
+                subscribeToPrivateMessages(userId);
+                
+            }, function (error) {
+                console.error('Connection error: ', error);
+                connected = false;
+                updateStatus('Connection failed', 'red');
+            });
+        }
+        
+        function subscribeToPrivateMessages(userId) {
+            stompClient.subscribe('/user/queue/private', function(message) {
+                const msg = JSON.parse(message.body);
+                displayMessage('Received: ' + msg.content + ' from ' + msg.senderId);
+            });
+            
+            stompClient.subscribe('/topic/notifications', function(message) {
+                console.log('Notification: ', message.body);
+            });
+        }
+        
+        function sendMessage() {
+            if (!stompClient || !connected) {
+                alert("Please connect first!");
+                return;
+            }
+            
+            const targetUserId = document.getElementById("targetUserId").value;
+            const content = document.getElementById("message").value;
+            
+            if (!targetUserId || !content) {
+                alert("Please fill all fields");
+                return;
+            }
+            
+            console.log('Sending message to: ' + targetUserId);
+            
+            stompClient.send("/app/private-message", {}, JSON.stringify({
+                targetUserId: targetUserId,
+                content: content
+            }));
+            
+            displayMessage('Sent to ' + targetUserId + ': ' + content);
+            
+            document.getElementById("message").value = '';
+        }
+        
+        function disconnect() {
+            if (stompClient && connected) {
+                stompClient.disconnect(function() {
+                    console.log('Disconnected');
+                    connected = false;
+                    updateStatus('Disconnected', 'orange');
+                });
+            }
+        }
+        
+        function updateStatus(status, color) {
+            const statusElement = document.getElementById("status");
+            statusElement.textContent = status;
+            statusElement.style.color = color;
+        }
+        
+        function displayMessage(message) {
+            const messagesList = document.getElementById("messages");
+            const li = document.createElement("li");
+            li.textContent = message;
+            messagesList.appendChild(li);
+            
+            messagesList.scrollTop = messagesList.scrollHeight;
+        }
+        
+        window.onbeforeunload = function() {
+            disconnect();
+        };
+    </script>
+</body>
+</html>
