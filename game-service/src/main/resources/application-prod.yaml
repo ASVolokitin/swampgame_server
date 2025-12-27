@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: game-service
+  
+  datasource:
+    url: jdbc:postgresql://${USERS_HOST}:${USERS_PORT}/${USERS_DB}
+    username: ${USERS_USER}
+    password: ${USERS_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://service-registry:${SERVICE_REGISTRY_PORT}/eureka/
+    
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+    
+server:
+    port: 3333
+
+shop-service:
+  host: shop-service
+
+user-service:
+  name: user-service
+
+hazelcast:
+ config: classpath:hazelcast-client.yaml
+ host: localhost 
+ port: 5701
+#  serialization:
+#     compact-serialization:
+#       enabled: false

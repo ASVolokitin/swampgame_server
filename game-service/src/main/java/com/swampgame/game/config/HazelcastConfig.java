@@ -6,7 +6,6 @@ import com.hazelcast.core.HazelcastInstance;
 import com.swampgame.game.domain.model.Card;
 import com.swampgame.game.domain.model.LobbyCache;
 import com.swampgame.game.domain.model.Player;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -15,7 +14,8 @@ import org.springframework.context.annotation.Profile;
 public class HazelcastConfig {
 
     @Bean
-    public ClientConfig clientConfig() {
+    @Profile("dev")
+    public ClientConfig devClientConfig() {
         ClientConfig clientConfig = new ClientConfig();
         clientConfig.setClusterName("hazel_cluster");
         clientConfig.getNetworkConfig()
@@ -34,8 +34,37 @@ public class HazelcastConfig {
     }
 
     @Bean
-    public HazelcastInstance hazelcastInstance() {
-        return HazelcastClient.newHazelcastClient(clientConfig());
+    @Profile("prod")
+    public ClientConfig prodClientConfig() {
+        ClientConfig clientConfig = new ClientConfig();
+        clientConfig.setClusterName("hazel_cluster");
+        clientConfig.getNetworkConfig()
+                .addAddress("hazelcast-1" + ":5701")
+                .setConnectionTimeout(5000);
+        clientConfig.getSerializationConfig()
+                .getCompactSerializationConfig()
+                .addClass(LobbyCache.class);
+        clientConfig.getSerializationConfig()
+                .getCompactSerializationConfig()
+                .addClass(Player.class);
+        clientConfig.getSerializationConfig()
+                .getCompactSerializationConfig()
+                .addClass(Card.class);
+        return clientConfig;
+    }
+
+    
+
+    @Bean
+    @Profile("dev")
+    public HazelcastInstance devHazelcastInstance() {
+        return HazelcastClient.newHazelcastClient(devClientConfig());
+    }
+
+    @Bean
+    @Profile("prod")
+    public HazelcastInstance prodHazelcastInstance() {
+        return HazelcastClient.newHazelcastClient(prodClientConfig());
 
     }
 }

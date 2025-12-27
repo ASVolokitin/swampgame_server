@@ -10,16 +10,16 @@ services:
     container_name: service-registry
     environment:
       SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
-    networks:
-      - internal
     ports:
       - "${SERVICE_REGISTRY_PORT}:${SERVICE_REGISTRY_PORT}"
+    networks:
+      - internal
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:${SERVICE_REGISTRY_PORT}/actuator/health || exit 1"]
-      interval: 5s
-      retries: 5
-      start_period: 10s
-      timeout: 2s
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   gateway-service:
     build:
@@ -27,20 +27,21 @@ services:
       dockerfile: ../base.Dockerfile
     container_name: gateway-service
     environment:
-
-      SPRING_CLOUD_GATEWAY_DISCOVERY_LOCATOR_ENABLED: "true"
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_DISCOVERY_LOCATOR_ENABLED: "true"
+      JWT_SECRET: ${JWT_SECRET}
+      SPRING_PROFILES_ACTIVE: prod
     networks:
       - internal
     ports:
-      - "${GATEWAY_SERVICE_PORT}:${GATEWAY_SERVICE_PORT}"
+    - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
     depends_on:
       service-registry:
-        condition: service_healthy
-      user-service:
-        condition: service_healthy
-      game-service:
-        condition: service_healthy
-      shop-service:
         condition: service_healthy
 
   game-service:
@@ -48,20 +49,21 @@ services:
       context: ./game-service
       dockerfile: ../base.Dockerfile
     container_name: game-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JWT_SECRET: ${JWT_SECRET}
+      USERS_DB: ${USERS_DB}
+      USERS_PORT: ${USERS_PORT}
+      USERS_HOST: ${USERS_HOST}
+      USERS_USER: ${USERS_USER}
+      USERS_PASSWORD: ${USERS_PASSWORD}
+      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
     networks:
       - internal
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:${GAME_SERVICE_PORT}/actuator/health || exit 1"]
-      interval: 5s
-      retries: 5
-      start_period: 10s
-      timeout: 2s
-    expose:
-      - "${GAME_SERVICE_PORT}"
     depends_on:
-      hazelcast:
-        condition: service_started
       service-registry:
+        condition: service_healthy
+      gateway-service:
         condition: service_healthy
 
   user-service:
@@ -72,6 +74,8 @@ services:
     networks:
       - internal
     environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JWT_SECRET: ${JWT_SECRET}
       USERS_DB: ${USERS_DB}
       USERS_PORT: ${USERS_PORT}
       USERS_HOST: ${USERS_HOST}
@@ -80,16 +84,8 @@ services:
     depends_on:
       service-registry:
         condition: service_healthy
-      users-db:
+      gateway-service:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:${USER_SERVICE_PORT}/actuator/health || exit 1"]
-      interval: 5s
-      retries: 5
-      start_period: 10s
-      timeout: 2s
-    expose:
-      - "${USER_SERVICE_PORT}"
 
   shop-service:
     build:
@@ -99,6 +95,8 @@ services:
     networks:
       - internal
     environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JWT_SECRET: ${JWT_SECRET}
       USERS_DB: ${USERS_DB}
       USERS_PORT: ${USERS_PORT}
       USERS_HOST: ${USERS_HOST}
@@ -107,28 +105,40 @@ services:
     depends_on:
       service-registry:
         condition: service_healthy
-      users-db:
+      gateway-service:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:${SHOP_SERVICE_PORT}/actuator/health || exit 1"]
-      interval: 5s
-      retries: 5
-      start_period: 10s
-      timeout: 2s
-    expose:
-      - "${SHOP_SERVICE_PORT}"
-  
+
   hazelcast:
-    image: hazelcast/hazelcast:5.6.0
-    container_name: hazelcast
-    networks:
-    - internal
+    image: hazelcast/hazelcast:5.3
+    container_name: hazelcast-1
     ports:
-    - "5701:5701"
-    volumes:
-    - ./hazelcast_server/hazelcast.xml:/opt/hazelcast/hazelcast.xml
+      - "5701:5701"
     environment:
-    - HAZELCAST_CONFIG=/opt/hazelcast/hazelcast.xml
+      - HZ_CLUSTERNAME=hazel_cluster
+      - HZ_NETWORK_PUBLICADDRESS=localhost:5701
+
+    volumes:
+      - ./hazelcast.xml:/opt/hazelcast/hazelcast.xml:ro
+    networks:
+      internal:
+        aliases:
+          - hazelcast
+
+  management-center:
+    image: hazelcast/management-center:5.6
+    container_name: management-center
+    environment:
+      - MC_DEFAULT_CLUSTER=hazel_cluster
+      - MC_DEFAULT_CLUSTER_MEMBERS=hazelcast:5701
+      - HZ_NETWORK_PUBLICADDRESS=192.168.1.100:9595
+    ports:
+      - "9595:8080"
+    depends_on:
+      - hazelcast
+    volumes:
+      - hazel_mc:/data
+    networks:
+      - internal
 
   users-db:
     image: postgres:16
@@ -144,9 +154,14 @@ services:
       interval: 5s
       retries: 5
     ports:
-      - "${USERS_PORT}:${USERS_PORT}"
+      - "${USERS_PORT}:5432"
     volumes:
       - user_db_data:/var/lib/postgresql/data
 
+# networks:
+#   data-network:
+#     driver: bridge
+
 volumes:
   user_db_data:
+  hazel_mc:

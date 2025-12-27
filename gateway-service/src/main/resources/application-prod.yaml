@@ -62,7 +62,7 @@ eureka:
     register-with-eureka: true
     fetch-registry: true
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: http://service-registry:8761/eureka/
 
 management:
   endpoints:
@@ -72,12 +72,12 @@ management:
   endpoint:
     health:
       show-details: always
-    gateway:
-      access: "ALL"
+    # gateway:
+    #   access: "read_write"
 
 logging:
   level:
-    org.springframework: DEBUG
+    org.springframework: INFO
     # reactor.netty.http.client: DEBUG
     # org.springframework.web.reactive.function.client.ExchangeFunctions: DEBUG
     

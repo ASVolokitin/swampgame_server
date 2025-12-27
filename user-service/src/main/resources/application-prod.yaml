@@ -1,9 +1,9 @@
 spring:
   application:
-      name: user-service
+    name: user-service
       
   datasource:
-      url: jdbc:postgresql://${USERS_HOST}:${USERS_PORT}/${USERS_DB}
+      url: jdbc:postgresql://users-db:${USERS_PORT}/${USERS_DB}
       username: ${USERS_USER}
       password: ${USERS_PASSWORD}
       driver-class-name: org.postgresql.Driver
@@ -22,7 +22,7 @@ eureka:
     register-with-eureka: true
     fetch-registry: true
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: http://service-registry:8761/eureka/
 
 
 management:
