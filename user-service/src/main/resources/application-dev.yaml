@@ -3,7 +3,7 @@ spring:
     name: user-service
 
   datasource:
-    url: jdbc:postgresql://localhost:${USERS_PORT}/${USERS_DB}
+    url: jdbc:postgresql://localhost:${EXTERNAL_USERS_PORT}/${USERS_DB}
     username: ${USERS_USER}
     password: ${USERS_PASSWORD}
     driver-class-name: org.postgresql.Driver
