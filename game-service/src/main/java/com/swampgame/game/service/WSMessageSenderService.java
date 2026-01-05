@@ -1,15 +1,13 @@
 package com.swampgame.game.service;
 
 import com.swampgame.common.dto.user.UserDto;
-import com.swampgame.game.component.WebSocketSessionHandler;
-import com.swampgame.game.controller.WebSocketEventListener;
-import com.swampgame.game.domain.model.PrivateMessage;
+import com.swampgame.game.component.WebSocketSessionRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
-import org.springframework.messaging.simp.annotation.SendToUser;
 import org.springframework.stereotype.Service;
+
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -17,7 +15,7 @@ import org.springframework.stereotype.Service;
 public class WSMessageSenderService {
 
     private final SimpMessagingTemplate messagingTemplate;
-    private final WebSocketSessionHandler sessionHandler;
+    private final WebSocketSessionRegistry sessionRegistry;
 
     public void notifyPlayerJoinedLobby(UserDto player, Long lobbyId) {
         messagingTemplate.convertAndSend(getLobbyWebSocketTopic(lobbyId),
@@ -28,32 +26,12 @@ public class WSMessageSenderService {
         messagingTemplate.convertAndSend(getLobbyWebSocketTopic(lobbyId),
                 String.format("Player %s left the lobby", getPlayerName(player)));
     }
-
-    // @MessageMapping("/private-message")
-    // public void sendPrivateMessage(PrivateMessage msg) {
-    //     String sessionId = sessionHandler.getSessionId(msg.getTargetUserId());
-    //     log.info("target session id: " + sessionId);
-    //     if (sessionId != null) {
-    //         messagingTemplate.convertAndSendToUser(
-    //                 sessionId,
-    //                 "/queue/messages",
-    //                 msg.getContent());
-    //     }
-    // }
-
-    public void sendPrivateMessage(PrivateMessage msg) {
-        String sessionId = sessionHandler.getSessionId(msg.getTargetUserId());
-        log.info("Sending private message to userId: {}, sessionId: {}",
-                msg.getTargetUserId(), sessionId);
-
-        if (sessionId != null) {
-            messagingTemplate.convertAndSendToUser(
-                    msg.getTargetUserId(), // Используйте userId, а не sessionId
-                    "/queue/private",
-                    msg);
-            System.out.print("Private message sent");
-        } else {
-            log.warn("User {} not connected", msg.getTargetUserId());
+    
+    public void sendPrivateMessage(Long lobbyId, Long userId, String message) {
+        Set<String> targetSessions = sessionRegistry.getSessionsByLobbyAndUser(lobbyId, userId);
+        
+        for (String sessionId: targetSessions) {
+            messagingTemplate.convertAndSendToUser(sessionId, "/queue/private", message);
         }
     }
 

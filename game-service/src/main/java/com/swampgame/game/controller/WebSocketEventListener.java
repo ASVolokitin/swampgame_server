@@ -1,56 +1,68 @@
 package com.swampgame.game.controller;
 
-import com.swampgame.game.component.WebSocketSessionHandler;
+import com.swampgame.game.component.WebSocketSessionRegistry;
+import com.swampgame.game.domain.model.WebSocketSessionContext;
+import com.swampgame.game.exception.WebSocketArgumentIsNullException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
-import org.springframework.messaging.Message;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
+import org.springframework.messaging.support.GenericMessage;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.socket.messaging.SessionConnectedEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 import org.springframework.web.socket.messaging.SessionSubscribeEvent;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Map;
+
 
 @Controller
 @Slf4j
 @RequiredArgsConstructor
 public class WebSocketEventListener {
 
-    private final WebSocketSessionHandler sessionHandler;
+    private final WebSocketSessionRegistry sessionRegistry;
 
     @EventListener
-    public void handleWebSocketConnectListener(SessionConnectedEvent event) {
-        log.info("New WebSocket connection: {}", event.getMessage());
-        StompHeaderAccessor headers = StompHeaderAccessor.wrap(event.getMessage());
+    public void handleConnect(SessionConnectedEvent event) {
+        log.info("New WS connection event: {}", event.getMessage());
 
-        String userId = extractValueFromMessageString(event.getMessage().toString(), "userId");
-        String sessionId = headers.getSessionId();
-        sessionHandler.registerUser(userId, sessionId);
+        StompHeaderAccessor accessor = StompHeaderAccessor.wrap(event.getMessage());
+        GenericMessage<?> genericMessage = (GenericMessage<?>) accessor.toMap().get("simpConnectMessage");
+        Map<String, Object> sessionAttributes = (Map<String, Object>) genericMessage.getHeaders().get("simpSessionAttributes");
+
+        if (sessionAttributes == null) 
+            throw new WebSocketArgumentIsNullException("session attributes");
+
+        Long userId = Long.getLong(sessionAttributes.get("userId").toString());
+        Long lobbyId = Long.getLong(sessionAttributes.get("lobbyId").toString());
+        String sessionId = accessor.getSessionId();
 
         System.out.println("=== WebSocket Connected ===");
         System.out.println("User ID: " + userId);
+        System.out.println("Lobby ID: " + lobbyId);
         System.out.println("Session ID: " + sessionId);
         System.out.println("===========================");
 
+        WebSocketSessionContext context = new WebSocketSessionContext(sessionId, userId, lobbyId);
+        sessionRegistry.register(context);
+
     }
 
-    public String extractValueFromMessageString(String messageStr, String key) {
-        Pattern pattern = Pattern.compile(key + "=\\[([^\\]]+)\\]");
-        Matcher matcher = pattern.matcher(messageStr);
-        return matcher.find() ? matcher.group(1) : null;
+    @EventListener
+    public void handleDisonnect(SessionDisconnectEvent event) {
+        log.info("New WS disconnection event: {}", event.getMessage());
+        sessionRegistry.remove(event.getSessionId());
+
     }
 
     @EventListener
     public void handleWebSocketSubscribeListener(SessionSubscribeEvent event) {
-        log.info("New subsctiption", event.getMessage());
+        log.info("New WS subsctibtion event: {}", event.getMessage());
     }
 
     @EventListener
     public void handleWebSocketDisconnectListener(SessionDisconnectEvent event) {
-        log.info("Client disconnected: {}", event.getSessionId());
-        sessionHandler.removeSession(event.getSessionId());
+        log.info("WS client disconnected: {}", event.getSessionId());
     }
 }
