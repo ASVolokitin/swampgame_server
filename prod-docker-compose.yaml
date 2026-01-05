@@ -177,7 +177,7 @@ services:
       interval: 5s
       retries: 5
     ports:
-      - "${USERS_PORT}:5432"
+      - "${EXTERNAL_USERS_PORT}:${USERS_PORT}"
     volumes:
       - user_db_data:/var/lib/postgresql/data
 
