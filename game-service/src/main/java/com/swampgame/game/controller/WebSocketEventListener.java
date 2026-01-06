@@ -34,8 +34,8 @@ public class WebSocketEventListener {
         if (sessionAttributes == null) 
             throw new WebSocketArgumentIsNullException("session attributes");
 
-        Long userId = Long.getLong(sessionAttributes.get("userId").toString());
-        Long lobbyId = Long.getLong(sessionAttributes.get("lobbyId").toString());
+        Long userId = Long.parseLong(sessionAttributes.get("userId").toString());
+        Long lobbyId = Long.parseLong(sessionAttributes.get("lobbyId").toString());
         String sessionId = accessor.getSessionId();
 
         System.out.println("=== WebSocket Connected ===");
