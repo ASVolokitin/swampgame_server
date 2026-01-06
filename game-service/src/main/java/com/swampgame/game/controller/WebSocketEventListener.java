@@ -25,7 +25,7 @@ public class WebSocketEventListener {
 
     @EventListener
     public void handleConnect(SessionConnectedEvent event) {
-        log.info("New WS connection event: {}", event.getMessage());
+        // log.info("New WS connection event: {}", event.getMessage());
 
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(event.getMessage());
         GenericMessage<?> genericMessage = (GenericMessage<?>) accessor.toMap().get("simpConnectMessage");
@@ -36,12 +36,14 @@ public class WebSocketEventListener {
 
         Long userId = Long.parseLong(sessionAttributes.get("userId").toString());
         Long lobbyId = Long.parseLong(sessionAttributes.get("lobbyId").toString());
+        String jwt  = sessionAttributes.get("jwt").toString();
         String sessionId = accessor.getSessionId();
 
         System.out.println("=== WebSocket Connected ===");
         System.out.println("User ID: " + userId);
         System.out.println("Lobby ID: " + lobbyId);
         System.out.println("Session ID: " + sessionId);
+        System.out.println("JWT Token: " + jwt);
         System.out.println("===========================");
 
         WebSocketSessionContext context = new WebSocketSessionContext(sessionId, userId, lobbyId);
@@ -51,18 +53,18 @@ public class WebSocketEventListener {
 
     @EventListener
     public void handleDisonnect(SessionDisconnectEvent event) {
-        log.info("New WS disconnection event: {}", event.getMessage());
+        log.info("[WS EVENT LISTENER] New disconnection event: {}", event.getMessage());
         sessionRegistry.remove(event.getSessionId());
 
     }
 
     @EventListener
     public void handleWebSocketSubscribeListener(SessionSubscribeEvent event) {
-        log.info("New WS subsctibtion event: {}", event.getMessage());
+        log.info("[WS EVENT LISTENER] New subsctibtion event: {}", event.getMessage());
     }
 
     @EventListener
     public void handleWebSocketDisconnectListener(SessionDisconnectEvent event) {
-        log.info("WS client disconnected: {}", event.getSessionId());
+        log.info("[WS EVENT LISTENER] Client disconnected: {}", event.getSessionId());
     }
 }
