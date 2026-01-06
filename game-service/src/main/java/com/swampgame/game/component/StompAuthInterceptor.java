@@ -1,6 +1,7 @@
 package com.swampgame.game.component;
 
 import com.swampgame.common.exception.ResourceNotFoundByIdException;
+import com.swampgame.game.domain.model.StompPrincipal;
 import com.swampgame.game.exception.LobbyCacheNotFoundByIdException;
 import com.swampgame.game.exception.PlayerNotInLobbyException;
 import com.swampgame.game.exception.WebSocketLobbyIdIsNullException;
@@ -28,8 +29,10 @@ public class StompAuthInterceptor implements ChannelInterceptor {
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(message);
 
+        log.info("Simp message type: " + message.getHeaders().get("simpMessageType"));
+
         if (message.getHeaders().get("simpMessageType") == SimpMessageType.CONNECT) {
-            log.info("Interceptor: new connection registered");
+            log.info("[WS INTERCEPTOR]: new connection registered");
 
             String jwt = accessor.getFirstNativeHeader("jwt");
             String lobbyIdString = accessor.getFirstNativeHeader("lobbyId");
@@ -51,12 +54,14 @@ public class StompAuthInterceptor implements ChannelInterceptor {
                 log.warn("Player with id {} is not in lobby with id {}", userId, lobbyId);
                 throw new PlayerNotInLobbyException(userId, lobbyId);
             }
-                
-
             accessor.getSessionAttributes().put("userId", userId);
             accessor.getSessionAttributes().put("lobbyId", lobbyId);
             accessor.getSessionAttributes().put("jwt", jwt);
 
+        }
+
+        else if (message.getHeaders().get("simpMessageType") == SimpMessageType.MESSAGE) {
+            log.info("[WS INTERCEPTOR]: new message registered");
         }
 
         return message;

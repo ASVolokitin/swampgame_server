@@ -21,21 +21,21 @@ public class WebSocketSessionRegistry {
 
     public void register(WebSocketSessionContext context) {
 
-        log.info("[WS REGISTRY] Registering new session {} for user with id {} from lobby {}", context.sessionId(),
+        log.info("[WS REGISTRY] Registering new session {} for user with id {} from lobby {}", context.httpSessionId(),
                 context.userId(), context.lobbyId());
 
-        sessionsById.put(context.sessionId(), context);
+        sessionsById.put(context.httpSessionId(), context);
 
         sessionsByLobby.computeIfAbsent(context.lobbyId(),
                 k -> ConcurrentHashMap.newKeySet())
-                .add(context.sessionId());
+                .add(context.httpSessionId());
 
         sessionsByLobbyAndUser
                 .computeIfAbsent(new LobbyUserKey(context.lobbyId(), context.userId()),
                         k -> ConcurrentHashMap.newKeySet())
-                .add(context.sessionId());
+                .add(context.httpSessionId());
 
-        log.info("[WS REGISTRY] Registered new session {} sucessfully", context.sessionId());
+        log.info("[WS REGISTRY] Registered new session {} sucessfully", context.httpSessionId());
     }
 
     public boolean remove(String sessionId) {

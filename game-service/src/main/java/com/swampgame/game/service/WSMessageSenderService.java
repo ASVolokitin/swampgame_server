@@ -15,7 +15,6 @@ import java.util.Set;
 public class WSMessageSenderService {
 
     private final SimpMessagingTemplate messagingTemplate;
-    private final WebSocketSessionRegistry sessionRegistry;
 
     public void notifyPlayerJoinedLobby(UserDto player, Long lobbyId) {
         messagingTemplate.convertAndSend(getLobbyWebSocketTopic(lobbyId),
@@ -26,13 +25,13 @@ public class WSMessageSenderService {
         messagingTemplate.convertAndSend(getLobbyWebSocketTopic(lobbyId),
                 String.format("Player %s left the lobby", getPlayerName(player)));
     }
-    
-    public void sendPrivateMessage(Long lobbyId, Long userId, String message) {
-        Set<String> targetSessions = sessionRegistry.getSessionsByLobbyAndUser(lobbyId, userId);
-        
-        for (String sessionId: targetSessions) {
-            messagingTemplate.convertAndSendToUser(sessionId, "/queue/private", message);
-        }
+
+    public void sendPrivateMessage(String userId, String payload) {
+        messagingTemplate.convertAndSendToUser(userId, "/queue/private", payload);
+    }
+
+    public void sendPrivateMessageToTargetSet(Set<String> sessionIds, String payload) {
+        for (String sessionId : sessionIds) sendPrivateMessage(sessionId, payload);
     }
 
     private String getLobbyWebSocketTopic(Long lobbyId) {

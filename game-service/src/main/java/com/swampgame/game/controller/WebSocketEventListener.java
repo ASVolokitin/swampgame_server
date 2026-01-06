@@ -37,16 +37,16 @@ public class WebSocketEventListener {
         Long userId = Long.parseLong(sessionAttributes.get("userId").toString());
         Long lobbyId = Long.parseLong(sessionAttributes.get("lobbyId").toString());
         String jwt  = sessionAttributes.get("jwt").toString();
-        String sessionId = accessor.getSessionId();
+        String httpSessionId = accessor.getUser().getName();
 
         System.out.println("=== WebSocket Connected ===");
         System.out.println("User ID: " + userId);
         System.out.println("Lobby ID: " + lobbyId);
-        System.out.println("Session ID: " + sessionId);
+        System.out.println("Session ID: " + httpSessionId);
         System.out.println("JWT Token: " + jwt);
         System.out.println("===========================");
 
-        WebSocketSessionContext context = new WebSocketSessionContext(sessionId, userId, lobbyId);
+        WebSocketSessionContext context = new WebSocketSessionContext(httpSessionId, userId, lobbyId);
         sessionRegistry.register(context);
 
     }

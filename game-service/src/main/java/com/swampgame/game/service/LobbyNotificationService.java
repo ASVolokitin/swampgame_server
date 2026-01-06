@@ -1,6 +1,5 @@
 package com.swampgame.game.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.swampgame.game.api.dto.response.WsEnvelope;
 import com.swampgame.game.domain.model.Card;
 import com.swampgame.game.enums.WsEventType;
