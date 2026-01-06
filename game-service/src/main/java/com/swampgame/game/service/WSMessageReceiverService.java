@@ -34,11 +34,12 @@ public class WSMessageReceiverService {
             SimpMessageHeaderAccessor accessor,
             Principal principal) {
 
-        LobbyCache cache = lobbyCacheService.get(request.lobbyId());
 
-        String sessionId = accessor.getSessionId();
         WebSocketSessionContext context = sessionRegistry.getContext(accessor.getUser().getName());
-        log.info("[WS RECEIVER] Got message from session {} (player {} from lobby {})", sessionId, context.userId(),
+        LobbyCache cache = lobbyCacheService.get(context.lobbyId());
+
+        
+        log.info("[WS RECEIVER] Got message from session {} (player {} from lobby {})", context.httpSessionId(), context.userId(),
                 context.lobbyId());
 
         Set<String> targetIds = sessionRegistry.getSessionsByLobbyAndUser(context.lobbyId(), context.userId());
@@ -50,7 +51,7 @@ public class WSMessageReceiverService {
         }
 
         try {
-            cache.selectCard(request.userId(), request.chosenCard());
+            cache.selectCard(context.userId(), request.chosenCard());
         } catch (PlayerNotInLobbyException e) {
             log.info("[WS RECEIVER] Player not in a lobby");
             senderService.sendPrivateMessageToTargetSet(targetIds,
@@ -67,7 +68,7 @@ public class WSMessageReceiverService {
         senderService.sendPrivateMessageToTargetSet(targetIds,
                 String.format("Card %s chosen", request.chosenCard().getValue()));
         lobbyCacheService.put(context.lobbyId(), cache);
-        log.info(String.format("[WS RECEIVER] Player %s chose card", request.userId()) +
+        log.info(String.format("[WS RECEIVER] Player %s chose card", context.userId()) +
                 request.chosenCard().toString());
     }
 }
