@@ -40,18 +40,17 @@ public class GameService {
 
         List<Card> allCards = new ArrayList<>();
 
-        for (CardRank rank : CardRank.values()) {
-            for (int i = 0; i < cache.getCapacity(); i++) {
+            for (int i = 0; i < cache.getPlayers().size(); i++) {
                 for (CardSuit suit : CardSuit.values()) {
 
-                    Card card = new Card(suit, rank);
+                    Card card = new Card(suit, CardRank.values()[i]);
                     System.out.println("Added card: " + card.toString());
                     allCards.add(card);
                 }
             }
 
             Collections.shuffle(allCards);
-        }
+        // }
 
         int cardsPerPlayer = 4;
         int currentCardIndex = 0;
