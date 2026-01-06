@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.swampgame.common.jwt.models.JwtPayload;
-
+import com.swampgame.common.jwt.models.TelegramUserDto;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
@@ -67,5 +67,42 @@ public class JwtService {
       throw new JWTException("Failed to parse JWT", e);
     }
   }
+
+    public <T> T getClaim(String token, String key, Class<T> className) {
+    try {
+      Claims claims = Jwts.parser()
+          .verifyWith(this.key)
+          .build()
+          .parseSignedClaims(token)
+          .getPayload();
+      
+      Object value = claims.get(key);
+      if (value == null) {
+        return null;
+      }
+      
+      if (className.isInstance(value)) {
+        return className.cast(value);
+      }
+      
+      return mapper.convertValue(value, className);
+      
+    } catch (ExpiredJwtException e) {
+      throw new JWTException("JWT expired", e);
+    } catch (io.jsonwebtoken.JwtException e) {
+      throw new JWTException("Invalid JWT", e);
+    } catch (Exception e) {
+      throw new JWTException("Failed to get claim from JWT", e);
+    }
+  }
+
+  public Long getUserId(String token) {
+    return getClaim(token, "id", Long.class);
+  }
+
+  public TelegramUserDto getTelegramUser(String token) {
+    return getClaim(token, "telegramUser", TelegramUserDto.class);
+  }
+
 
 }
