@@ -6,7 +6,6 @@ import com.swampgame.game.domain.model.Player;
 import com.swampgame.game.enums.CardRank;
 import com.swampgame.game.enums.CardSuit;
 import lombok.RequiredArgsConstructor;
-import org.apache.catalina.webresources.Cache;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -50,7 +49,6 @@ public class GameService {
             }
 
             Collections.shuffle(allCards);
-        // }
 
         int cardsPerPlayer = 4;
         int currentCardIndex = 0;
