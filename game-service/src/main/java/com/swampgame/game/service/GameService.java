@@ -5,6 +5,7 @@ import com.swampgame.game.domain.model.LobbyCache;
 import com.swampgame.game.domain.model.Player;
 import com.swampgame.game.enums.CardRank;
 import com.swampgame.game.enums.CardSuit;
+import com.swampgame.game.exception.LobbyCacheNotFoundByIdException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,7 +23,7 @@ public class GameService {
         dealCards(lobbyId);
 
         LobbyCache cache = lobbyCacheService.get(lobbyId);
-        for (Player player : cache.getPlayers()) {
+        for (Player player : cache.getPlayers().values()) {
             System.out.println(String.format("Player %s (id %d)", player.getDisplayName(), player.getUserId()));
             for (byte i = 0; i < 4; i++)
                 System.out.println(player.getCard(i));
@@ -37,6 +38,7 @@ public class GameService {
     private void dealCards(Long lobbyId) {
 
         LobbyCache cache = lobbyCacheService.get(lobbyId);
+        if (cache == null) throw new LobbyCacheNotFoundByIdException(lobbyId);
 
         List<Card> allCards = new ArrayList<>();
 
@@ -52,13 +54,20 @@ public class GameService {
         int cardsPerPlayer = 4;
         int currentCardIndex = 0;
         for (byte cardNumber = 0; cardNumber < cardsPerPlayer; cardNumber++) {
-            for (Player player : cache.getPlayers()) {
+            for (Player player : cache.getPlayers().values()) {
                 player.giveCard(allCards.get(currentCardIndex), cardNumber);
                 currentCardIndex++;
             }
         }
 
         lobbyCacheService.put(lobbyId, cache);
+
+    }
+
+    public void swapCards(Long lobbyId) {
+        LobbyCache cache = lobbyCacheService.get(lobbyId);
+        if (cache == null) throw new LobbyCacheNotFoundByIdException(lobbyId);
+
 
     }
 

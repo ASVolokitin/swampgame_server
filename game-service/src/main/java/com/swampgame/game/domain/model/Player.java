@@ -14,6 +14,7 @@ public class Player implements Serializable {
 
     private Long userId;
     private Long lobbyId;
+    private Integer position;
     private String displayName;
     private boolean isHost;
     private Card[] hand = new Card[4];
