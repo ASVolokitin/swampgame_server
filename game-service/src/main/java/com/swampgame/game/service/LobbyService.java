@@ -203,7 +203,7 @@ public class LobbyService {
 
         if (lobby.getHostUserId() != request.hostUserId())
             throw new AbuseOfAuthorityException(
-                    String.format("Non-host player tried to start the game (lobbyId: %d, userId: %d", lobby.getId(),
+                    String.format("Non-host player tried to start the game (lobbyId: %d, userId: %d)", lobby.getId(),
                             request.hostUserId()));
 
         LobbyCache cache = Optional.ofNullable(lobbyCacheService.get(request.lobbyId()))
