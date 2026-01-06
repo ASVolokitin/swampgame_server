@@ -17,6 +17,10 @@ public class Card implements Serializable {
 
     @Override
     public String toString() {
-        return String.format("Card: %s of %s", this.rank, this.suit);
+        return "Card " + getValue();
+    }
+
+    public String getValue() {
+        return String.format("%s of %s", this.rank, this.suit);
     }
 }

@@ -1,7 +1,6 @@
 package com.swampgame.game.service;
 
 import com.swampgame.common.dto.user.UserDto;
-import com.swampgame.game.component.WebSocketSessionRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -26,7 +25,7 @@ public class WSMessageSenderService {
                 String.format("Player %s left the lobby", getPlayerName(player)));
     }
 
-    public void sendPrivateMessage(String userId, String payload) {
+    private void sendPrivateMessage(String userId, String payload) {
         messagingTemplate.convertAndSendToUser(userId, "/queue/private", payload);
     }
 
