@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Iterator;
 
 @Getter
 @Setter
@@ -44,11 +45,22 @@ public class LobbyCache implements Serializable {
         return true;
     }
 
-    public void removePlayer(Long userId) {
-        if (!players.remove(userId)) {
-            throw new PlayerNotInLobbyException(userId, lobbyId);
+    public boolean removePlayer(Long userId) {
+    if (userId == null || players == null) {
+        return false;
+    }
+    
+    Iterator<Player> iterator = players.iterator();
+    while (iterator.hasNext()) {
+        Player player = iterator.next();
+        if (player != null && userId.equals(player.getUserId())) {
+            iterator.remove();
+            return true;
         }
     }
+    
+    throw new PlayerNotInLobbyException(userId);
+}
 
     public boolean containsPlayer(Long userId) {
         if (userId == null || players == null || players.isEmpty()) {
@@ -69,8 +81,12 @@ public class LobbyCache implements Serializable {
         for (Player player : players) {
             if (player != null && userId.equals(player.getUserId())) {
 
+                System.out.println(player);
                 for (Card currentCard: player.getHand()) {
-                    if (currentCard == chosenCard) {
+
+                    System.out.println("Current card: " + currentCard);
+                    if (chosenCard.equals(currentCard)) {
+                        System.out.println("== Chosen card: " + chosenCard);
                         player.setSelectedCard(chosenCard);
                         System.out.println(currentCard);
                         return;

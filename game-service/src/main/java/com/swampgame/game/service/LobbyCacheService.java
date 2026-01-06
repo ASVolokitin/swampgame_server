@@ -9,7 +9,7 @@ import com.hazelcast.core.HazelcastInstance;
 import com.hazelcast.map.IMap;
 import com.hazelcast.query.Predicates;
 import com.swampgame.game.domain.model.LobbyCache;
-
+import com.swampgame.game.exception.PlayerNotInLobbyException;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,7 +35,7 @@ public class LobbyCacheService {
             } catch (Exception e) {
                 log.warn("Failed to add index: {}", e.getMessage());
             }
-            
+
         } catch (Exception e) {
             log.error("Failed to initialize cache service: {}", e.getMessage(), e);
         }
@@ -63,5 +63,23 @@ public class LobbyCacheService {
 
     public Collection<LobbyCache> getAll() {
         return lobbyCacheMap.values();
+    }
+
+    public Long findLobbyIdByUserId(Long userId) {
+        if (userId == null) {
+            log.warn("Player id is NULL");
+            return null;
+        }
+
+        Collection<LobbyCache> allLobbies = getAll();
+
+        for (LobbyCache lobby : allLobbies) {
+            if (lobby != null && lobby.containsPlayer(userId)) {
+                log.debug("Found lobby {} for user {}", lobby.getLobbyId(), userId);
+                return lobby.getLobbyId();
+            }
+        }
+
+        return null;
     }
 }

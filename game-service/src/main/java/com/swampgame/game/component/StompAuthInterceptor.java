@@ -1,9 +1,6 @@
 package com.swampgame.game.component;
 
 import com.swampgame.common.exception.ResourceNotFoundByIdException;
-import com.swampgame.game.domain.model.StompPrincipal;
-import com.swampgame.game.exception.LobbyCacheNotFoundByIdException;
-import com.swampgame.game.exception.PlayerNotInLobbyException;
 import com.swampgame.game.exception.WebSocketLobbyIdIsNullException;
 import com.swampgame.game.exception.WebSocketTokenIsNullException;
 import com.swampgame.game.feign.IAuthClient;
@@ -42,18 +39,25 @@ public class StompAuthInterceptor implements ChannelInterceptor {
             if (lobbyIdString == "")
                 throw new WebSocketLobbyIdIsNullException();
 
-            Long lobbyId = Long.parseLong(lobbyIdString);
+            // Long lobbyId = Long.parseLong(lobbyIdString);
+
+            // if (!lobbyCacheService.contains(lobbyId)) {
+            //     log.warn("Lobby with id {} does not exist", lobbyId);
+            //     throw new LobbyCacheNotFoundByIdException(lobbyId);
+            // }
+
+            // if (!lobbyCacheService.get(lobbyId).containsPlayer(userId)) {
+            //     log.warn("Player with id {} is not in lobby with id {}", userId, lobbyId);
+            //     throw new PlayerNotInLobbyException(userId, lobbyId);
+            // }
+
             Long userId = getUserIdByJwtFromAuthService(jwt);
+            Long lobbyId = lobbyCacheService.findLobbyIdByUserId(userId);
 
-            if (!lobbyCacheService.contains(lobbyId)) {
-                log.warn("Lobby with id {} does not exist", lobbyId);
-                throw new LobbyCacheNotFoundByIdException(lobbyId);
+            if (lobbyId == null) {
+                log.warn("Player with id {} is not in a lobby", userId);
             }
 
-            if (!lobbyCacheService.get(lobbyId).containsPlayer(userId)) {
-                log.warn("Player with id {} is not in lobby with id {}", userId, lobbyId);
-                throw new PlayerNotInLobbyException(userId, lobbyId);
-            }
             accessor.getSessionAttributes().put("userId", userId);
             accessor.getSessionAttributes().put("lobbyId", lobbyId);
             accessor.getSessionAttributes().put("jwt", jwt);

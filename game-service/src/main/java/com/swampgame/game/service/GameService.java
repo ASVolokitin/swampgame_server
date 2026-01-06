@@ -22,9 +22,10 @@ public class GameService {
         dealCards(lobbyId);
 
         LobbyCache cache = lobbyCacheService.get(lobbyId);
-        for (Player player: cache.getPlayers()) {
+        for (Player player : cache.getPlayers()) {
             System.out.println(String.format("Player %s (id %d)", player.getDisplayName(), player.getUserId()));
-            for (byte i = 0; i < 4; i++) System.out.println(player.getCard(i));
+            for (byte i = 0; i < 4; i++)
+                System.out.println(player.getCard(i));
         }
         return false;
     }
@@ -39,16 +40,14 @@ public class GameService {
 
         List<Card> allCards = new ArrayList<>();
 
-            for (int i = 0; i < cache.getPlayers().size(); i++) {
-                for (CardSuit suit : CardSuit.values()) {
-
-                    Card card = new Card(suit, CardRank.values()[i]);
-                    System.out.println("Added card: " + card.toString());
-                    allCards.add(card);
-                }
+        for (int i = 0; i < cache.getPlayers().size(); i++) {
+            for (CardSuit suit : CardSuit.values()) {
+                allCards.add(new Card(suit, CardRank.values()[i]));
             }
 
-            Collections.shuffle(allCards);
+        }
+
+        Collections.shuffle(allCards);
 
         int cardsPerPlayer = 4;
         int currentCardIndex = 0;

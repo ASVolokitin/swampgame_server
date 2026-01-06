@@ -69,6 +69,6 @@ public class WSMessageReceiverService {
                 String.format("Card %s chosen", request.chosenCard().getValue()));
         lobbyCacheService.put(context.lobbyId(), cache);
         log.info(String.format("[WS RECEIVER] Player %s chose card", context.userId()) +
-                request.chosenCard().toString());
+                request.chosenCard().getValue());
     }
 }
