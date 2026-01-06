@@ -29,6 +29,9 @@ shop-service:
 user-service:
   name: user-service
 
+auth-service:
+  name: auth-service
+
 hazelcast:
  config: classpath:hazelcast-client.yaml
  host: localhost
