@@ -32,15 +32,15 @@ public class WSMessageReceiverService {
         try {
             cache.selectCard(request.userId(), request.chosenCard());
         } catch (PlayerNotInLobbyException e) {
-            log.info("Player not in a lobby");
+            log.info("[WS RECEIVER] Player not in a lobby");
             throw e;
         } catch (PlayerDoesNotOwnThisCardException e) {
-            log.info("Player does not own this card");
+            log.info("[WS RECEIVER] Player does not own this card");
             throw e;
         }
         
         lobbyCacheService.put(lobbyId, cache);
-        log.info(String.format("Player %s chose card", request.userId()) +
+        log.info(String.format("[WS RECEIVER] Player %s chose card", request.userId()) +
                 request.chosenCard().toString());
     }
 }
