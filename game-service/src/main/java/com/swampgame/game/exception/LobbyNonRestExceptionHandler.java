@@ -70,6 +70,16 @@ public class LobbyNonRestExceptionHandler {
         );
     }
 
+    @MessageExceptionHandler(ChosenCardIndexIsOutOfBounds.class)
+    @SendToUser("/queue/errors")
+    public ErrorResponse handleChosenCardIndexIsOutOfBounds(ChosenCardIndexIsOutOfBounds exception) {
+        log.info("[EX_HANDLER]: {}", exception.getMessage());
+        return new ErrorResponse(
+            exception.getMessage(), 
+            "Chosen card index is out of bounds"
+        );
+    }
+
     @MessageExceptionHandler
     @SendToUser("/queue/errors")
     public ErrorResponse handleException(Exception ex) {

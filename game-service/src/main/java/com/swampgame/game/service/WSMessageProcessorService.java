@@ -3,14 +3,17 @@ package com.swampgame.game.service;
 import com.swampgame.game.api.dto.request.ChooseCardRequest;
 import com.swampgame.game.component.WebSocketSessionRegistry;
 import com.swampgame.game.domain.LobbyConstants;
+import com.swampgame.game.domain.model.Card;
 import com.swampgame.game.domain.model.LobbyCache;
 import com.swampgame.game.domain.model.WebSocketSessionContext;
 import com.swampgame.game.exception.CardsWereNotDealedException;
+import com.swampgame.game.exception.ChosenCardIndexIsOutOfBounds;
 import com.swampgame.game.exception.LobbyCacheNotFoundByIdException;
 import com.swampgame.game.exception.PlayerAlreadyFoldedException;
 import com.swampgame.game.exception.PlayerDoesNotOwnThisCardException;
 import com.swampgame.game.exception.PlayerIllegalFoldException;
 import com.swampgame.game.exception.PlayerNotInLobbyException;
+import com.swampgame.game.exception.UnableToChooseCardException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -55,8 +58,12 @@ public class WSMessageProcessorService {
                         throw new LobbyCacheNotFoundByIdException(context.lobbyId());
                 }
 
+                Card chosenCard = null;
+
                 try {
-                        cache.selectCard(context.userId(), request.chosenCard());
+                        chosenCard = cache.selectCard(context.userId(), request.chosenCardIndex());
+                        if (chosenCard == null)
+                                throw new UnableToChooseCardException(context.userId(), context.lobbyId());
                 } catch (PlayerNotInLobbyException e) {
                         log.info("[WS RECEIVER] Player not in a lobby");
                         senderService.sendPrivateMessageToTargetSet(targetIds,
@@ -67,15 +74,27 @@ public class WSMessageProcessorService {
                         log.info("[WS RECEIVER] Player does not own this card");
                         senderService.sendPrivateMessageToTargetSet(targetIds,
                                         String.format("Player %d does not own the card %s", context.userId(),
-                                                        request.chosenCard().getValue()));
+                                                        chosenCard.getValue()));
+                        throw e;
+                } catch (ChosenCardIndexIsOutOfBounds e) {
+                        log.info("[WS RECEIVER] Chosen card index is out of bounds");
+                        senderService.sendPrivateMessageToTargetSet(targetIds,
+                                        String.format("You can not choose the card with index in [0; 3], not %d",
+                                                        request.chosenCardIndex()));
+                        throw e;
+                } catch (UnableToChooseCardException e) {
+                        log.info("[WS RECEIVER] Unable to choose a card");
+                        senderService.sendPrivateMessageToTargetSet(targetIds,
+                                        String.format("You can not choose the card with index {}", context.userId(),
+                                                        request.chosenCardIndex()));
                         throw e;
                 }
 
                 senderService.sendPrivateMessageToTargetSet(targetIds,
-                                String.format("Card %s chosen", request.chosenCard().getValue()));
+                                String.format("Card %s chosen", chosenCard.getValue()));
                 lobbyCacheService.put(context.lobbyId(), cache);
                 log.info(String.format("[WS RECEIVER] Player %s chose card ", context.userId()) +
-                                request.chosenCard().getValue());
+                                chosenCard.getValue());
         }
 
         @MessageMapping("/lobby/fold")

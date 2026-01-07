@@ -2,10 +2,10 @@ package com.swampgame.game.domain.model;
 
 import com.swampgame.game.domain.LobbyConstants;
 import com.swampgame.game.exception.CardsWereNotDealedException;
+import com.swampgame.game.exception.ChosenCardIndexIsOutOfBounds;
 import com.swampgame.game.exception.LobbyCapacityExceededException;
 import com.swampgame.game.exception.PlayerAlreadyFoldedException;
 import com.swampgame.game.exception.PlayerAlreadyInLobbyException;
-import com.swampgame.game.exception.PlayerDoesNotOwnThisCardException;
 import com.swampgame.game.exception.PlayerIllegalFoldException;
 import com.swampgame.game.exception.PlayerNotInLobbyException;
 import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
@@ -91,25 +91,19 @@ public class LobbyCache implements Serializable {
         return null;
     }
 
-    public void selectCard(Long userId, Card chosenCard) {
+    public Card selectCard(Long userId, int chosenCardIndex) {
+
+        if (chosenCardIndex < 0 || chosenCardIndex > 3)
+            throw new ChosenCardIndexIsOutOfBounds(userId, userId, chosenCardIndex);
 
         for (Player player : players) {
             if (player != null && userId.equals(player.getUserId())) {
 
-                System.out.println(player);
-                for (int i = 0; i < player.getHand().length; i++) {
-                    if (player.getHand()[i].equals(chosenCard)) {
-                        player.setSelectedCardIndex(i);
-                        log.info("[LOBBY CACHE] Player (id = {}) chose card {}",
-                                player.getDisplayName(),
-                                player.getHand()[player.getSelectedCardIndex()].getValue());
-                        return;
-                    }
-                }
-                log.info("Card not found in inventory");
-
-                throw new PlayerDoesNotOwnThisCardException(userId, chosenCard);
-
+                player.setSelectedCardIndex(chosenCardIndex);
+                log.info("[LOBBY CACHE] Player (id = {}) chose card {}",
+                        player.getDisplayName(),
+                        player.getHand()[player.getSelectedCardIndex()].getValue());
+                return player.getHand()[player.getSelectedCardIndex()];
             }
         }
         throw new PlayerNotInLobbyException(userId, lobbyId);
