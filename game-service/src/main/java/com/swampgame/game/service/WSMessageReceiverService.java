@@ -23,52 +23,52 @@ import java.util.Set;
 @Slf4j
 public class WSMessageReceiverService {
 
-    private final LobbyCacheService lobbyCacheService;
-    private final WSMessageSenderService senderService;
-    private final WebSocketSessionRegistry sessionRegistry;
+        private final LobbyCacheService lobbyCacheService;
+        private final WSMessageSenderService senderService;
+        private final WebSocketSessionRegistry sessionRegistry;
 
-    @MessageMapping("/lobby/selectCard")
-    @SendToUser("/queue/private")
-    public void processChosenCard(
-            @Payload ChooseCardRequest request,
-            SimpMessageHeaderAccessor accessor,
-            Principal principal) {
+        @MessageMapping("/lobby/selectCard")
+        @SendToUser("/queue/private")
+        public void processChosenCard(
+                        @Payload ChooseCardRequest request,
+                        SimpMessageHeaderAccessor accessor,
+                        Principal principal) {
 
+                WebSocketSessionContext context = sessionRegistry.getContext(accessor.getUser().getName());
+                LobbyCache cache = lobbyCacheService.get(context.lobbyId());
 
-        WebSocketSessionContext context = sessionRegistry.getContext(accessor.getUser().getName());
-        LobbyCache cache = lobbyCacheService.get(context.lobbyId());
+                log.info("[WS RECEIVER] Got message from session {} (player {} from lobby {})", context.httpSessionId(),
+                                context.userId(),
+                                context.lobbyId());
 
-        
-        log.info("[WS RECEIVER] Got message from session {} (player {} from lobby {})", context.httpSessionId(), context.userId(),
-                context.lobbyId());
+                Set<String> targetIds = sessionRegistry.getSessionsByLobbyAndUser(context.lobbyId(), context.userId());
 
-        Set<String> targetIds = sessionRegistry.getSessionsByLobbyAndUser(context.lobbyId(), context.userId());
+                if (cache == null) {
+                        senderService.sendPrivateMessageToTargetSet(targetIds,
+                                        String.format("Lobby with id %d was not found", context.lobbyId()));
+                        throw new LobbyCacheNotFoundByIdException(context.lobbyId());
+                }
 
-        if (cache == null) {
-            senderService.sendPrivateMessageToTargetSet(targetIds,
-                    String.format("Lobby with id %d was not found", context.lobbyId()));
-            throw new LobbyCacheNotFoundByIdException(context.lobbyId());
+                try {
+                        cache.selectCard(context.userId(), request.chosenCard());
+                } catch (PlayerNotInLobbyException e) {
+                        log.info("[WS RECEIVER] Player not in a lobby");
+                        senderService.sendPrivateMessageToTargetSet(targetIds,
+                                        String.format("Player %d is not in a lobby %d", context.userId(),
+                                                        context.lobbyId()));
+                        throw e;
+                } catch (PlayerDoesNotOwnThisCardException e) {
+                        log.info("[WS RECEIVER] Player does not own this card");
+                        senderService.sendPrivateMessageToTargetSet(targetIds,
+                                        String.format("Player %d does not own the card %s", context.userId(),
+                                                        request.chosenCard().getValue()));
+                        throw e;
+                }
+
+                senderService.sendPrivateMessageToTargetSet(targetIds,
+                                String.format("Card %s chosen", request.chosenCard().getValue()));
+                lobbyCacheService.put(context.lobbyId(), cache);
+                log.info(String.format("[WS RECEIVER] Player %s chose card ", context.userId()) +
+                                request.chosenCard().getValue());
         }
-
-        try {
-            cache.selectCard(context.userId(), request.chosenCard());
-        } catch (PlayerNotInLobbyException e) {
-            log.info("[WS RECEIVER] Player not in a lobby");
-            senderService.sendPrivateMessageToTargetSet(targetIds,
-                    String.format("Player %d is not in a lobby %d", context.userId(), context.lobbyId()));
-            throw e;
-        } catch (PlayerDoesNotOwnThisCardException e) {
-            log.info("[WS RECEIVER] Player does not own this card");
-            senderService.sendPrivateMessageToTargetSet(targetIds,
-                    String.format("Player %d does not own the card %s", context.userId(),
-                            request.chosenCard().getValue()));
-            throw e;
-        }
-
-        senderService.sendPrivateMessageToTargetSet(targetIds,
-                String.format("Card %s chosen", request.chosenCard().getValue()));
-        lobbyCacheService.put(context.lobbyId(), cache);
-        log.info(String.format("[WS RECEIVER] Player %s chose card ", context.userId()) +
-                request.chosenCard().getValue());
-    }
 }
