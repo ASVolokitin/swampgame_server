@@ -2,7 +2,7 @@ package com.swampgame.game.config;
 
 import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyEvent;
 import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
-import com.swampgame.game.service.LobbyTimerService;
+// import com.swampgame.game.service.LobbyTimerService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
@@ -22,7 +22,7 @@ import java.util.EnumSet;
 public class LobbyStateMachineConfig extends EnumStateMachineConfigurerAdapter<LobbyState, LobbyEvent> {
 
     private final SimpMessagingTemplate messagingTemplate;
-    private final LobbyTimerService timerService;
+    // private final LobbyTimerService timerService;
 
     @Override
     public void configure(StateMachineConfigurationConfigurer<LobbyState, LobbyEvent> config) throws Exception {
@@ -65,31 +65,31 @@ public class LobbyStateMachineConfig extends EnumStateMachineConfigurerAdapter<L
                 .source(LobbyState.LS_TRANSFERING_CARD)
                 .target(LobbyState.LS_CHOOSING_CARD)
                 .event(LobbyEvent.ROUND_COMPLETE)
-                .action(nextTurn())
-            .and()
-            .withExternal()
-                .source(LobbyState.LS_CHOOSING_CARD)
-                .target(LobbyState.LS_FIRST_FOLD_PROCESSING)
-                .event(LobbyEvent.LE_FIRST_FOLD_REQUESTED)
-                .action(processFirstFold())
-            .and()
-            .withExternal()
-                .source(LobbyState.LS_FIRST_FOLD_PROCESSING)
-                .target(LobbyState.LS_WAITING_FOR_OTHERS_TO_FOLD)
-                .event(LobbyEvent.LE_FIRST_FOLD_ACCEPTED)
-                .action(notifyOthersToFold())
-            .and()
-            .withExternal()
-                .source(LobbyState.LS_WAITING_FOR_OTHERS_TO_FOLD)
-                .target(LobbyState.LS_OTHERS_FOLD_PROCESSING)
-                .event(LobbyEvent.LE_OTHERS_FOLD_REGISTERED)
-                .action(determineLoser())
-            .and()
-            .withExternal()
-                .source(LobbyState.LS_OTHERS_FOLD_PROCESSING)
-                .target(LobbyState.LS_SHOWING_RESULTS)
-                .event(LobbyEvent.ROUND_COMPLETE)
-                .action(showResults());
+                .action(nextTurn());
+            // .and()
+            // .withExternal()
+            //     .source(LobbyState.LS_CHOOSING_CARD)
+            //     .target(LobbyState.LS_FIRST_FOLD_PROCESSING)
+            //     .event(LobbyEvent.LE_FIRST_FOLD_REQUESTED)
+            //     .action(processFirstFold())
+            // .and()
+            // .withExternal()
+            //     .source(LobbyState.LS_FIRST_FOLD_PROCESSING)
+            //     .target(LobbyState.LS_WAITING_FOR_OTHERS_TO_FOLD)
+            //     .event(LobbyEvent.LE_FIRST_FOLD_ACCEPTED)
+            //     .action(notifyOthersToFold())
+            // .and()
+            // .withExternal()
+            //     .source(LobbyState.LS_WAITING_FOR_OTHERS_TO_FOLD)
+            //     .target(LobbyState.LS_OTHERS_FOLD_PROCESSING)
+            //     .event(LobbyEvent.LE_OTHERS_FOLD_REGISTERED)
+            //     .action(determineLoser())
+            // .and()
+            // .withExternal()
+            //     .source(LobbyState.LS_OTHERS_FOLD_PROCESSING)
+            //     .target(LobbyState.LS_SHOWING_RESULTS)
+            //     .event(LobbyEvent.ROUND_COMPLETE)
+            //     .action(showResults());
     }
 
     private Action<LobbyState, LobbyEvent> startCountdown() {
@@ -111,19 +111,19 @@ public class LobbyStateMachineConfig extends EnumStateMachineConfigurerAdapter<L
         return null;
     }
 
-    private Action<LobbyState, LobbyEvent> processFirstFold() {
-        return null;
-    }
+    // private Action<LobbyState, LobbyEvent> processFirstFold() {
+    //     return null;
+    // }
 
-    private Action<LobbyState, LobbyEvent> notifyOthersToFold() {
-        return null;
-    }
+    // private Action<LobbyState, LobbyEvent> notifyOthersToFold() {
+    //     return null;
+    // }
 
-    private Action<LobbyState, LobbyEvent> determineLoser() {
-        return null;
-    }
+    // private Action<LobbyState, LobbyEvent> determineLoser() {
+    //     return null;
+    // }
 
-    private Action<LobbyState, LobbyEvent> showResults() {
-        return null;
-    }
+    // private Action<LobbyState, LobbyEvent> showResults() {
+    //     return null;
+    // }
 }

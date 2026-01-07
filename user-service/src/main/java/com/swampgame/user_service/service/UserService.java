@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.swampgame.common.dto.user.request.DecreaseOrZeroizeUserBalanceRequest;
 import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
+import com.swampgame.common.dto.user.request.UpdateUserBalanceRequest;
 import com.swampgame.user_service.dto.request.CreateUserRequest;
 import com.swampgame.user_service.dto.request.PatchUserRequest;
 import com.swampgame.user_service.exception.UserNotFoundByTelegramIdException;
@@ -89,6 +90,14 @@ public class UserService {
     public Long decreaseOrZeroizeBalance(DecreaseOrZeroizeUserBalanceRequest request) {
         User user = getUserById(request.userId());
         user.setBalance(Math.max(0, user.getBalance() - request.amountOfMoneyToTake()));
+        userRepository.save(user);
+
+        return user.getId();
+    }
+
+    public Long updateBalance(UpdateUserBalanceRequest request) {
+        User user = getUserById(request.userId());
+        user.setBalance(Math.max(0, user.getBalance() + request.delta()));
         userRepository.save(user);
 
         return user.getId();

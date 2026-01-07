@@ -19,6 +19,7 @@ import com.swampgame.common.dto.response.Response;
 import com.swampgame.common.dto.user.UserDto;
 import com.swampgame.common.dto.user.request.DecreaseOrZeroizeUserBalanceRequest;
 import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
+import com.swampgame.common.dto.user.request.UpdateUserBalanceRequest;
 import com.swampgame.user_service.dto.request.CreateUserRequest;
 import com.swampgame.user_service.dto.request.GetOrCreateByTgIdRequest;
 import com.swampgame.user_service.dto.request.PatchUserRequest;
@@ -86,6 +87,16 @@ public class UserController {
         return new ResponseEntity<>(
                 new Response(
                         String.format("Balance of user (id = %d) was increased by %d", request.userId(),
+                                request.delta())),
+                HttpStatus.OK);
+    }
+
+    @PostMapping("/update_balance/")
+    public ResponseEntity<?> updateBalance(@Valid @RequestBody UpdateUserBalanceRequest request) {
+        userService.updateBalance(request);
+        return new ResponseEntity<>(
+                new Response(
+                        String.format("Balance of user (id = %d) was changed by %d", request.userId(),
                                 request.delta())),
                 HttpStatus.OK);
     }

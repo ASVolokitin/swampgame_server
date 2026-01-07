@@ -25,9 +25,10 @@ import java.util.Set;
 @Controller
 @RequiredArgsConstructor
 @Slf4j
-public class WSMessageReceiverService {
+public class WSMessageProcessorService {
 
         private final LobbyCacheService lobbyCacheService;
+        private final GameService gameService;
         private final WSMessageSenderService senderService;
         private final WebSocketSessionRegistry sessionRegistry;
 
@@ -98,8 +99,13 @@ public class WSMessageReceiverService {
                 }
 
                 try {
+                        // gameService.foldCards(context.lobbyId(), context.userId());
                         cache.foldCards(context.userId());
+                        lobbyCacheService.put(context.lobbyId(), cache);
                         senderService.sendPrivateMessageToTargetSet(targetIds, "Cards folded successfully");
+                        if (cache.getFoldedPlayersAmount() == cache.getPlayers().size()) {
+                                gameService.finishGame(cache.getLobbyId());
+                        }
                 } catch (PlayerNotInLobbyException e) {
                         log.info("[WS RECEIVER] Player not in a lobby");
                         senderService.sendPrivateMessageToTargetSet(targetIds,

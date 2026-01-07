@@ -26,6 +26,7 @@ public class LobbyCache implements Serializable {
     private Long firstFoldedPlayerId;
     private int foldedPlayersAmount;
     private ArrayList<Player> players;
+    private ArrayList<String> leaderboard;
     private byte capacity;
     private LobbyState lobbyState;
 
@@ -38,6 +39,7 @@ public class LobbyCache implements Serializable {
         this.firstFoldedPlayerId = null;
         this.foldedPlayersAmount = 0;
         this.players = new ArrayList<>();
+        this.leaderboard = new ArrayList<>();
         this.capacity = capacity;
         this.lobbyState = LobbyState.LS_WAITING_FOR_PLAYERS;
     }
@@ -75,7 +77,7 @@ public class LobbyCache implements Serializable {
         return false;
     }
 
-    private Player getPlayerByUserId(Long userId) {
+    public Player getPlayerByUserId(Long userId) {
         if (userId == null || players == null || players.isEmpty()) {
             return null;
         }
@@ -152,12 +154,15 @@ public class LobbyCache implements Serializable {
                     throw new PlayerIllegalFoldException(playerUserId, lobbyId);
                 }
                 this.firstFoldedPlayerId = player.getUserId();
+                this.lobbyState = LobbyState.LS_FIRST_FOLD_PROCESSED;
             } catch (CardsWereNotDealedException e) {
                 throw e;
             }
         }
         this.foldedPlayersAmount++;
         player.setFoldOrderNumber(foldedPlayersAmount);
-        log.info("Player {} is folding under the number {}", playerUserId, this.foldedPlayersAmount);
+        this.leaderboard.add(player.getDisplayName());
+        log.info("Player {} is folding under the number {}", playerUserId, player.getFoldOrderNumber());
+
     }
 }

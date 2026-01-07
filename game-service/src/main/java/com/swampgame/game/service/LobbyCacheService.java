@@ -71,10 +71,7 @@ public class LobbyCacheService {
         }
 
         Collection<LobbyCache> allLobbies = getAll();
-        log.info("Starting search ({} lobbies)", allLobbies.size());
         for (LobbyCache lobby : allLobbies) {
-            log.info("In loop");
-            log.info("lobby {}", lobby.getLobbyId());
             if (lobby != null && lobby.containsPlayer(userId)) {
                 log.debug("Found lobby {} for user {}", lobby.getLobbyId(), userId);
                 return lobby.getLobbyId();
