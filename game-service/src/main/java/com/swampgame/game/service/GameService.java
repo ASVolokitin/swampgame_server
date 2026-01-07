@@ -76,4 +76,13 @@ public class GameService {
         
     }
 
+    // public void foldCards(Long lobbyId, Long userId) {
+        
+    //     LobbyCache cache = lobbyCacheService.get(lobbyId);
+    //     if (cache == null) throw new LobbyCacheNotFoundByIdException(lobbyId);
+    //     cache.foldCards(userId);
+    //     lobbyCacheService.put(lobbyId, cache);
+
+    // }
+
 }

@@ -2,7 +2,7 @@ package com.swampgame.shop_service.service;
 
 import com.swampgame.common.dto.inventory.AddItemsRequest;
 import com.swampgame.common.dto.user.UserDto;
-import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
+import com.swampgame.common.dto.user.request.DecreaseOrZeroizeUserBalanceRequest;
 import com.swampgame.shop_service.dto.model.Item;
 import com.swampgame.shop_service.dto.request.BuyItemsRequest;
 import com.swampgame.shop_service.exception.DeathInPovertyException;
@@ -31,8 +31,8 @@ public class ShopService {
 
         if (userDto.getBalance() < toPay) throw new DeathInPovertyException(request.userTelegramId(), request.itemId(), request.itemCount());
 
-        IncreaseUserBalanceRequest increaseUserBalanceRequest = new IncreaseUserBalanceRequest(userDto.getTelegramId(), -toPay);
-        userClient.increaseBalance(increaseUserBalanceRequest);
+        DecreaseOrZeroizeUserBalanceRequest decreaseOrZeroizeUserBalanceRequest = new DecreaseOrZeroizeUserBalanceRequest(userDto.getId(), toPay);
+        userClient.decreaseBalance(decreaseOrZeroizeUserBalanceRequest);
         AddItemsRequest addRequest = new AddItemsRequest(request.userTelegramId(), request.itemId(), request.itemCount());
         userClient.addItems(addRequest);
     }

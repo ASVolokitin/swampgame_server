@@ -8,7 +8,7 @@ public record IncreaseUserBalanceRequest (
 
     @NotNull
     @Min(value = 0)
-    Long telegramId,
+    Long userId,
 
     @NotNull
     Long delta

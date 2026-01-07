@@ -1,9 +1,12 @@
 package com.swampgame.game.domain.model;
 
 import com.swampgame.game.domain.LobbyConstants;
+import com.swampgame.game.exception.CardsWereNotDealedException;
 import com.swampgame.game.exception.LobbyCapacityExceededException;
+import com.swampgame.game.exception.PlayerAlreadyFoldedException;
 import com.swampgame.game.exception.PlayerAlreadyInLobbyException;
 import com.swampgame.game.exception.PlayerDoesNotOwnThisCardException;
+import com.swampgame.game.exception.PlayerIllegalFoldException;
 import com.swampgame.game.exception.PlayerNotInLobbyException;
 import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
 import lombok.Getter;
@@ -20,6 +23,8 @@ import java.util.Iterator;
 public class LobbyCache implements Serializable {
     private Long lobbyId;
     private Long hostUserId;
+    private Long firstFoldedPlayerId;
+    private int foldedPlayersAmount;
     private ArrayList<Player> players;
     private byte capacity;
     private LobbyState lobbyState;
@@ -30,6 +35,8 @@ public class LobbyCache implements Serializable {
     public LobbyCache(Long lobbyId, Long hostUserId, byte capacity) {
         this.lobbyId = lobbyId;
         this.hostUserId = hostUserId;
+        this.firstFoldedPlayerId = null;
+        this.foldedPlayersAmount = 0;
         this.players = new ArrayList<>();
         this.capacity = capacity;
         this.lobbyState = LobbyState.LS_WAITING_FOR_PLAYERS;
@@ -63,17 +70,23 @@ public class LobbyCache implements Serializable {
     }
 
     public boolean containsPlayer(Long userId) {
+        if (getPlayerByUserId(userId) != null)
+            return true;
+        return false;
+    }
+
+    private Player getPlayerByUserId(Long userId) {
         if (userId == null || players == null || players.isEmpty()) {
-            return false;
+            return null;
         }
 
         for (Player player : players) {
             if (player != null && userId.equals(player.getUserId())) {
-                return true;
+                return player;
             }
         }
 
-        return false;
+        return null;
     }
 
     public void selectCard(Long userId, Card chosenCard) {
@@ -120,6 +133,31 @@ public class LobbyCache implements Serializable {
                 lobbyId, players.get(0).getHand()[players.get(0).getSelectedCardIndex()],
                 players.get(players.size() - 1).getDisplayName());
         players.get(0).setSelectedCardIndex(0);
+    }
 
+    public void foldCards(Long playerUserId) {
+        Player player = getPlayerByUserId(playerUserId);
+        if (player == null)
+            throw new PlayerNotInLobbyException(playerUserId);
+        else if (player.getFoldOrderNumber() != null)
+            throw new PlayerAlreadyFoldedException(playerUserId, lobbyId);
+
+        if (this.firstFoldedPlayerId == null) {
+            log.info("[GAME CACHE] First fold attempt in lobby {} by player {}", lobbyId, playerUserId);
+            try {
+                if (!player.checkFoldAbility()) {
+                    log.info("Current fine is {}", player.getMoneyTaken());
+                    player.finePlayer(LobbyConstants.FINE_FOR_ILLEGAL_FOLD);
+                    log.info("Current fine is {}", player.getMoneyTaken());
+                    throw new PlayerIllegalFoldException(playerUserId, lobbyId);
+                }
+                this.firstFoldedPlayerId = player.getUserId();
+            } catch (CardsWereNotDealedException e) {
+                throw e;
+            }
+        }
+        this.foldedPlayersAmount++;
+        player.setFoldOrderNumber(foldedPlayersAmount);
+        log.info("Player {} is folding under the number {}", playerUserId, this.foldedPlayersAmount);
     }
 }

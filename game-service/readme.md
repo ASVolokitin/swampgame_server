@@ -1,0 +1,3 @@
+For some reason now Spring WebSocket does not log exceptions so if you keep receiving websocket disconnection right after attempting to connect, try:
+1. Creating new lobby for a user or joining existing (probably lobbyCache is lost for the existing lobby or the player itself just does not belong to any lobby, which is prohibited)
+2. Refreshing JWT (in this case Auth service should log "JWT Expired")

@@ -6,7 +6,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.swampgame.common.dto.user.request.DecreaseOrZeroizeUserBalanceRequest;
 import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
 import com.swampgame.user_service.dto.request.CreateUserRequest;
 import com.swampgame.user_service.dto.request.PatchUserRequest;
@@ -79,8 +79,16 @@ public class UserService {
 
     public Long increaseBalance(IncreaseUserBalanceRequest request) {
 
-        User user = getUserByTelegramId(request.telegramId());
+        User user = getUserById(request.userId());
         user.setBalance(user.getBalance() + request.delta());
+        userRepository.save(user);
+
+        return user.getId();
+    }
+
+    public Long decreaseOrZeroizeBalance(DecreaseOrZeroizeUserBalanceRequest request) {
+        User user = getUserById(request.userId());
+        user.setBalance(Math.max(0, user.getBalance() - request.amountOfMoneyToTake()));
         userRepository.save(user);
 
         return user.getId();
@@ -102,7 +110,6 @@ public class UserService {
                     0L);
             return userRepository.save(user);
         } catch (DataIntegrityViolationException e) {
-            // 2. кто-то создал пользователя параллельно
             return userRepository.findByTelegramId(telegramId)
                     .orElseThrow(() -> new IllegalStateException(
                             "User with telegramId " + telegramId + " was created concurrently but not found"));

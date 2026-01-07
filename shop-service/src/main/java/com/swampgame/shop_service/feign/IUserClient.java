@@ -2,6 +2,7 @@ package com.swampgame.shop_service.feign;
 
 import com.swampgame.common.dto.inventory.AddItemsRequest;
 import com.swampgame.common.dto.user.UserDto;
+import com.swampgame.common.dto.user.request.DecreaseOrZeroizeUserBalanceRequest;
 import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
 import jakarta.validation.Valid;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -20,6 +21,9 @@ public interface IUserClient {
     @GetMapping("by-tg/{telegramId}")
     public ResponseEntity<UserDto> getUserByTelegramId(@PathVariable("telegramId") Long telegramId);
 
-    @PostMapping("/by-tg/increase_balance/")
+    @PostMapping("increase_balance/")
     public ResponseEntity<?> increaseBalance(@Valid @RequestBody IncreaseUserBalanceRequest request);
+
+    @PostMapping("/decrease_balance/")
+    public ResponseEntity<?> decreaseBalance(@Valid @RequestBody DecreaseOrZeroizeUserBalanceRequest request);
 }

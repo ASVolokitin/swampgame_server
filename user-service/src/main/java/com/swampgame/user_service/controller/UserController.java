@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.swampgame.common.dto.response.Response;
 import com.swampgame.common.dto.user.UserDto;
+import com.swampgame.common.dto.user.request.DecreaseOrZeroizeUserBalanceRequest;
 import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
 import com.swampgame.user_service.dto.request.CreateUserRequest;
 import com.swampgame.user_service.dto.request.GetOrCreateByTgIdRequest;
@@ -79,12 +80,20 @@ public class UserController {
         return new ResponseEntity<>(successfulUpdateById("user", request.telegramId()), HttpStatus.OK);
     }
 
-    @PostMapping("/by-tg/increase_balance/")
+    @PostMapping("/increase_balance/")
     public ResponseEntity<?> increaseBalance(@Valid @RequestBody IncreaseUserBalanceRequest request) {
         userService.increaseBalance(request);
         return new ResponseEntity<>(
                 new Response(
-                        String.format("Balance of user %d was increased by %d", request.telegramId(), request.delta())),
+                        String.format("Balance of user (id = %d) was increased by %d", request.userId(),
+                                request.delta())),
                 HttpStatus.OK);
+    }
+
+    @PostMapping("/decrease_balance/")
+    public ResponseEntity<?> decreaseBalance(@Valid @RequestBody DecreaseOrZeroizeUserBalanceRequest request) {
+        userService.decreaseOrZeroizeBalance(request);
+        return new ResponseEntity<>(new Response(String.format("Balance of user (id = %d) was increased by %d",
+                request.userId(), request.amountOfMoneyToTake())), HttpStatus.OK);
     }
 }

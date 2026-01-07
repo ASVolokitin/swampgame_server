@@ -106,16 +106,6 @@ public class LobbyService {
             return "Room of " + user.getUsername();
     }
 
-    // private StateMachine<LobbyState, LobbyEvent> createLobbyStateMachine(Lobby
-    // lobby) {
-    // StateMachine<LobbyState, LobbyEvent> lobbyStateMachine =
-    // lobbyStateMachineFactory
-    // .getStateMachine(lobby.getId().toString());
-    // activeLobbies.put(lobby.getId(), lobby);
-
-    // return lobbyStateMachine;
-    // }
-
     private LobbyCache createLobbyCache(Lobby lobby) {
         LobbyCache lobbyCache = new LobbyCache(lobby.getId(), lobby.getHostUserId(), lobby.getCapacity());
         lobbyCacheService.put(lobby.getId(), lobbyCache);
