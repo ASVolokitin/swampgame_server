@@ -2,6 +2,7 @@ package com.swampgame.game.domain.model;
 
 import com.swampgame.game.domain.LobbyConstants;
 import com.swampgame.game.exception.LobbyCapacityExceededException;
+import com.swampgame.game.exception.PlayerAlreadyInLobbyException;
 import com.swampgame.game.exception.PlayerDoesNotOwnThisCardException;
 import com.swampgame.game.exception.PlayerNotInLobbyException;
 import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
@@ -10,7 +11,8 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.util.Iterator;
 
 @Getter
 @Setter
@@ -18,17 +20,17 @@ import java.util.LinkedHashMap;
 public class LobbyCache implements Serializable {
     private Long lobbyId;
     private Long hostUserId;
-    private LinkedHashMap<Long, Player> players;
+    private ArrayList<Player> players;
     private byte capacity;
     private LobbyState lobbyState;
-
+    
     private Long initGameStartTimestamp;
     private Long lastMoveTimestamp;
 
     public LobbyCache(Long lobbyId, Long hostUserId, byte capacity) {
         this.lobbyId = lobbyId;
         this.hostUserId = hostUserId;
-        this.players = new LinkedHashMap<>();
+        this.players = new ArrayList<>();
         this.capacity = capacity;
         this.lobbyState = LobbyState.LS_WAITING_FOR_PLAYERS;
     }
@@ -37,7 +39,9 @@ public class LobbyCache implements Serializable {
         if (players.size() >= LobbyConstants.MAX_CAPACITY) {
             throw new LobbyCapacityExceededException(lobbyId, capacity);
         }
-        players.put(player.getUserId(), player);
+        if (!players.add(player)) {
+            throw new PlayerAlreadyInLobbyException(player.getUserId(), lobbyId);
+        }
         return true;
     }
 
@@ -73,10 +77,9 @@ public class LobbyCache implements Serializable {
     }
 
     public void selectCard(Long userId, Card chosenCard) {
-
-        Player player = players.get(userId);
-        if (player == null)
-            throw new PlayerNotInLobbyException(userId);
+        
+        for (Player player : players) {
+            if (player != null && userId.equals(player.getUserId())) {
 
                 System.out.println(player);
                 for (Card currentCard : player.getHand()) {

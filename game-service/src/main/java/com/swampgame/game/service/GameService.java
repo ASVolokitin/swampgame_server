@@ -41,7 +41,6 @@ public class GameService {
 
         LobbyCache cache = lobbyCacheService.get(lobbyId);
         if (cache == null) throw new LobbyCacheNotFoundByIdException(lobbyId);
-        if (cache == null) throw new LobbyCacheNotFoundByIdException(lobbyId);
 
         List<Card> allCards = new ArrayList<>();
 
@@ -57,7 +56,7 @@ public class GameService {
         int cardsPerPlayer = 4;
         int currentCardIndex = 0;
         for (byte cardNumber = 0; cardNumber < cardsPerPlayer; cardNumber++) {
-            for (Player player : cache.getPlayers().values()) {
+            for (Player player : cache.getPlayers()) {
                 player.giveCard(allCards.get(currentCardIndex), cardNumber);
                 currentCardIndex++;
             }
