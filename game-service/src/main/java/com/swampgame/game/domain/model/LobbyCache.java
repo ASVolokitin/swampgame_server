@@ -23,7 +23,7 @@ public class LobbyCache implements Serializable {
     private ArrayList<Player> players;
     private byte capacity;
     private LobbyState lobbyState;
-    
+
     private Long initGameStartTimestamp;
     private Long lastMoveTimestamp;
 
@@ -66,7 +66,7 @@ public class LobbyCache implements Serializable {
         if (userId == null || players == null || players.isEmpty()) {
             return false;
         }
-        
+
         for (Player player : players) {
             if (player != null && userId.equals(player.getUserId())) {
                 return true;
@@ -77,16 +77,17 @@ public class LobbyCache implements Serializable {
     }
 
     public void selectCard(Long userId, Card chosenCard) {
-        
+
         for (Player player : players) {
             if (player != null && userId.equals(player.getUserId())) {
 
                 System.out.println(player);
-                for (Card currentCard : player.getHand()) {
-
-                    if (chosenCard.equals(currentCard)) {
-                        player.setSelectedCard(chosenCard);
-                        System.out.println(currentCard);
+                for (int i = 0; i < player.getHand().length; i++) {
+                    if (player.getHand()[i].equals(chosenCard)) {
+                        player.setSelectedCardIndex(i);
+                        log.info("[LOBBY CACHE] Player (id = {}) chose card {}",
+                                player.getDisplayName(),
+                                player.getHand()[player.getSelectedCardIndex()].getValue());
                         return;
                     }
                 }
@@ -101,20 +102,24 @@ public class LobbyCache implements Serializable {
 
     public void swapCards() {
 
-        Card cardOfLastPlayer = players.get(players.size() - 1).getSelectedCard();
-        if (cardOfLastPlayer == null) cardOfLastPlayer = players.get(players.size() - 1).getHand()[0];
+        Card cardOfLastPlayer = players.get(players.size() - 1)
+                .getHand()[players.get(players.size() - 1).getSelectedCardIndex()];
 
         for (int i = players.size() - 1; i > 0; i--) {
-            Card card = players.get(i - 1).getSelectedCard() == null ? players.get(i - 1).getHand()[0] : players.get(i - 1).getSelectedCard();
-            players.get(i).setSelectedCard(card);
-            log.info("[GAME SWAP] Player {} from lobby {} got {} from player {}", players.get(i).getDisplayName(),
-                    lobbyId, card.getValue(), players.get(i - 1).getDisplayName());
-            players.get(i - 1).setSelectedCard(null);
+            players.get(i).getHand()[players.get(i).getSelectedCardIndex()] = players.get(i - 1)
+                    .getHand()[players.get(i - 1).getSelectedCardIndex()];
+            log.info("[LOBBY CACHE] Player {} from lobby {} got {} from player {}", players.get(i).getDisplayName(),
+                    lobbyId, players.get(i).getHand()[players.get(i).getSelectedCardIndex()].getValue(),
+                    players.get(i - 1).getDisplayName());
+            players.get(i).setSelectedCardIndex(0);
         }
 
-        players.get(0).setSelectedCard(cardOfLastPlayer);
-        log.info("[GAME SWAP] Player {} from lobby {} got {} from player {}", players.get(0).getDisplayName(),
-                    lobbyId, cardOfLastPlayer.getValue(), players.get(players.size() - 1).getDisplayName());
+        players.get(0).getHand()[players.get(0).getSelectedCardIndex()] = cardOfLastPlayer;
+        log.info("[LOBBY CACHE] Player {} from lobby {} got {} from player {}",
+                players.get(0).getDisplayName(),
+                lobbyId, players.get(0).getHand()[players.get(0).getSelectedCardIndex()],
+                players.get(players.size() - 1).getDisplayName());
+        players.get(0).setSelectedCardIndex(0);
 
     }
 }

@@ -62,6 +62,10 @@ public class LobbyService {
         System.out.println(request.hostUserId());
         UserDto hostUser = getUserFromUserService(request.hostUserId());
 
+        Long oldLobbyId = lobbyCacheService.findLobbyIdByUserId(request.hostUserId());
+        if (oldLobbyId != null)
+            throw new PlayerAlreadyInLobbyException(request.hostUserId(), oldLobbyId);
+
         Lobby lobby = new Lobby();
         log.info(request.name());
         lobby.setName(configureLobbyName(request.name(), hostUser));
