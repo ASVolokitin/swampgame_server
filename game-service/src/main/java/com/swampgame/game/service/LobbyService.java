@@ -168,7 +168,7 @@ public class LobbyService {
         Player player = new Player();
         player.setUserId(user.getId());
         player.setLobbyId(lobby.getId());
-        player.setDisplayName("DFG");
+        player.setDisplayName(getDisplayName(user));
         player.setHost(lobby.getHostUserId() == user.getId());
 
         lobbyCache.addPlayer(player);
@@ -226,5 +226,10 @@ public class LobbyService {
         return new StartGameResponse(request.lobbyId(),
                 String.format("Game started in the lobby %d", request.lobbyId()),
                 LobbyAction.GAME_STARTED);
+    }
+
+    private String getDisplayName(UserDto user) {
+        if (user.getUsername() != null && user.getUsername() != "") return user.getUsername();
+        else return "Player " + user.getId();
     }
 }

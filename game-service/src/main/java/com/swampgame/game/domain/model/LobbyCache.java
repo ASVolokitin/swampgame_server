@@ -46,14 +46,30 @@ public class LobbyCache implements Serializable {
             return false;
         }
 
-        if (players.remove(userId) == null)
-            throw new PlayerNotInLobbyException(userId, lobbyId);
+        Iterator<Player> iterator = players.iterator();
+        while (iterator.hasNext()) {
+            Player player = iterator.next();
+            if (player != null && userId.equals(player.getUserId())) {
+                iterator.remove();
+                return true;
+            }
+        }
 
-        return true;
+        throw new PlayerNotInLobbyException(userId);
     }
 
     public boolean containsPlayer(Long userId) {
-        return players.containsKey(userId);
+        if (userId == null || players == null || players.isEmpty()) {
+            return false;
+        }
+        
+        for (Player player : players) {
+            if (player != null && userId.equals(player.getUserId())) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void selectCard(Long userId, Card chosenCard) {
@@ -62,18 +78,40 @@ public class LobbyCache implements Serializable {
         if (player == null)
             throw new PlayerNotInLobbyException(userId);
 
-        for (Card currentCard : player.getHand()) {
+                System.out.println(player);
+                for (Card currentCard : player.getHand()) {
 
-            System.out.println("Current card: " + currentCard);
-            if (chosenCard.equals(currentCard)) {
-                System.out.println("== Chosen card: " + chosenCard);
-                player.setSelectedCard(chosenCard);
-                System.out.println(currentCard);
-                return;
+                    if (chosenCard.equals(currentCard)) {
+                        player.setSelectedCard(chosenCard);
+                        System.out.println(currentCard);
+                        return;
+                    }
+                }
+                log.info("Card not found in inventory");
+
+                throw new PlayerDoesNotOwnThisCardException(userId, chosenCard);
+
             }
         }
-        log.info("Card not found in inventory");
+        throw new PlayerNotInLobbyException(userId, lobbyId);
+    }
 
-        throw new PlayerDoesNotOwnThisCardException(userId, chosenCard);
+    public void swapCards() {
+
+        Card cardOfLastPlayer = players.get(players.size() - 1).getSelectedCard();
+        if (cardOfLastPlayer == null) cardOfLastPlayer = players.get(players.size() - 1).getHand()[0];
+
+        for (int i = players.size() - 1; i > 0; i--) {
+            Card card = players.get(i - 1).getSelectedCard() == null ? players.get(i - 1).getHand()[0] : players.get(i - 1).getSelectedCard();
+            players.get(i).setSelectedCard(card);
+            log.info("[GAME SWAP] Player {} from lobby {} got {} from player {}", players.get(i).getDisplayName(),
+                    lobbyId, card.getValue(), players.get(i - 1).getDisplayName());
+            players.get(i - 1).setSelectedCard(null);
+        }
+
+        players.get(0).setSelectedCard(cardOfLastPlayer);
+        log.info("[GAME SWAP] Player {} from lobby {} got {} from player {}", players.get(0).getDisplayName(),
+                    lobbyId, cardOfLastPlayer.getValue(), players.get(players.size() - 1).getDisplayName());
+
     }
 }

@@ -27,12 +27,19 @@ spring:
       server:
         webflux:
           routes:
-            - id: games-route
+            - id: lobbies-route
               uri: lb://game-service
               predicates:
                 - Path=/lobbies/**
               filters:
                 - RewritePath=/lobbies/(?<segment>.*), /api/lobbies/${segment}
+                - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
+            - id: games-route
+              uri: lb://game-service
+              predicates:
+                - Path=/games/**
+              filters:
+                - RewritePath=/games/(?<segment>.*), /api/games/${segment}
                 - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
             - id: me-route
               uri: lb://game-service
