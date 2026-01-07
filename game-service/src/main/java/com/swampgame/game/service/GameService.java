@@ -25,6 +25,7 @@ public class GameService {
 
         LobbyCache cache = lobbyCacheService.get(lobbyId);
         cache.setLobbyState(LobbyState.LS_CHOOSING_CARD);
+        lobbyCacheService.put(lobbyId, cache);
         for (Player player : cache.getPlayers()) {
             System.out.println(String.format("Player %s (id %d)", player.getDisplayName(), player.getUserId()));
             for (byte i = 0; i < 4; i++)
