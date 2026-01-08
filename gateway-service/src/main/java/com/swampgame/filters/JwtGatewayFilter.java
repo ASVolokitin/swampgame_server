@@ -30,7 +30,7 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
     System.out.println("global jwt filter");
     System.out.println("path: " + path);
 
-    if (true || path.startsWith("/auth") || path.startsWith("/actuator")) { // FIXME
+    if (path.startsWith("/auth") || path.startsWith("/actuator")) {
       return chain.filter(exchange);
     }
 
