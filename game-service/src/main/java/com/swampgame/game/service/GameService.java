@@ -42,7 +42,7 @@ public class GameService {
         dealCards(lobbyId);
 
         LobbyCache cache = lobbyCacheService.get(lobbyId);
-        cache.setLobbyState(LobbyState.LS_CHOOSING_CARD);
+        cache.setLobbyState(LobbyState.LS_GAME_IN_PROGRESS);
         lobbyCacheService.put(lobbyId, cache);
 
         WsLobbyResponse<String> response = new WsLobbyResponse<>();
