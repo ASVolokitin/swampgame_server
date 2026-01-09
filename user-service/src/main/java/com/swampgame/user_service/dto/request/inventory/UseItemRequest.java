@@ -8,7 +8,7 @@ public record UseItemRequest(
 
     @NotNull
     @Min(value = 0)
-    Long userTelegramId,
+    Long userId,
 
     @NotNull
     @Min(value = 0)

@@ -33,7 +33,7 @@ public class InventoryService {
 
     @Transactional
     public void addItem(AddItemsRequest request) {
-        User user = userService.getUserByTelegramId(request.userTelegramId());
+        User user = userService.getUserById(request.userId());
         Item item = (Item) shopClient.getItemById(request.itemId()).getBody();
 
         InventoryItem inventoryItem = inventoryRepository
@@ -55,16 +55,16 @@ public class InventoryService {
     @Transactional
     public void shareItem(ShareItemRequest request) {
 
-        User user = userService.getUserByTelegramId(request.userTelegramId());
-        User friend = userService.getUserByTelegramId(request.friendTelegramId());
+        User user = userService.getUserById(request.userId());
+        User friend = userService.getUserById(request.friendId());
         Item item = (Item) shopClient.getItemById(request.itemId()).getBody();
 
         InventoryItem inventoryItem = inventoryRepository
                 .findByUserIdAndItemId(user.getId(), request.itemId())
-                .orElseThrow(() -> new UserDoesNotHaveItemException(request.userTelegramId(), request.itemId()));
+                .orElseThrow(() -> new UserDoesNotHaveItemException(request.userId(), request.itemId()));
 
         if (inventoryItem.getItemCount() == 0)
-            throw new UserDoesNotHaveItemException(request.userTelegramId(), request.itemId());
+            throw new UserDoesNotHaveItemException(request.userId(), request.itemId());
 
         SharedInventoryItem sharedItem = sharedInventoryRepository
                 .findByOwnerIdAndFriendIdAndItemId(user.getId(), friend.getId(), request.itemId())
@@ -108,8 +108,8 @@ public class InventoryService {
     @Transactional
     public boolean takeawayItem(TakeawayItemRequest request) {
 
-        User user = userService.getUserByTelegramId(request.userTelegramId());
-        User friend = userService.getUserByTelegramId(request.friendTelegramId());
+        User user = userService.getUserById(request.userId());
+        User friend = userService.getUserById(request.friendId());
         Item item = (Item) shopClient.getItemById(request.itemId()).getBody();
 
         if (pickFromFriend(user, friend, item)) {
@@ -134,8 +134,7 @@ public class InventoryService {
     @Transactional
     public boolean useItem(UseItemRequest request) {
 
-        User user = userService.getUserByTelegramId(request.userTelegramId());
-        Item item = (Item) shopClient.getItemById(request.itemId()).getBody();
+        User user = userService.getUserById(request.userId());
 
         InventoryItem inventoryItem = inventoryRepository
                 .findByUserIdAndItemId(user.getId(), request.itemId())
@@ -153,7 +152,7 @@ public class InventoryService {
 
             }
 
-            throw new UserDoesNotHaveItemException(request.userTelegramId(), request.itemId());
+            throw new UserDoesNotHaveItemException(request.userId(), request.itemId());
 
         } else {
             inventoryItem.setItemCount(inventoryItem.getItemCount() - 1);

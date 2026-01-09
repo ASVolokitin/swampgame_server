@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 public record AddItemsRequest(
 
     @NotNull
-    Long userTelegramId,
+    Long userId,
 
     @NotNull
     Long itemId,

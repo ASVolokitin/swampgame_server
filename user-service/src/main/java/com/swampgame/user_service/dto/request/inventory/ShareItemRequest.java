@@ -8,11 +8,11 @@ public record ShareItemRequest(
 
     @NotNull
     @Min(value = 0)
-    Long userTelegramId,
+    Long userId,
 
     @NotNull
     @Min(value = 0)
-    Long friendTelegramId,
+    Long friendId,
 
     @NotNull
     @Min(value = 0)

@@ -25,25 +25,25 @@ public class InventoryController {
     @PostMapping("/add")
     public ResponseEntity<?> addItems(@Valid @RequestBody AddItemsRequest request) {
         inventoryService.addItem(request);
-        return new ResponseEntity<>(new Response(String.format("Added %d of item %d to user with telegramId %d", request.itemCount(), request.itemId(), request.userTelegramId())), HttpStatus.OK);
+        return new ResponseEntity<>(new Response(String.format("Added %d of item %d to user with telegramId %d", request.itemCount(), request.itemId(), request.userId())), HttpStatus.OK);
     }
 
     @PostMapping("/share")
     public ResponseEntity<?> shareItem(@Valid @RequestBody ShareItemRequest request) {
         inventoryService.shareItem(request);
-        return new ResponseEntity<>(new Response(String.format("User %d shared item (id = %d) with user %d", request.userTelegramId(), request.itemId(), request.friendTelegramId())), HttpStatus.OK);
+        return new ResponseEntity<>(new Response(String.format("User %d shared item (id = %d) with user %d", request.userId(), request.itemId(), request.friendId())), HttpStatus.OK);
     }
 
     @PostMapping("/takeaway")
     public ResponseEntity<?> takeawayItem(@Valid @RequestBody TakeawayItemRequest request) {
         inventoryService.takeawayItem(request);
-        return new ResponseEntity<>(new Response(String.format("User %d took away item (id = %d) from user %d", request.userTelegramId(), request.itemId(), request.friendTelegramId())), HttpStatus.OK);
+        return new ResponseEntity<>(new Response(String.format("User %d took away item (id = %d) from user %d", request.userId(), request.itemId(), request.friendId())), HttpStatus.OK);
     }
 
     @PostMapping("/use")
     public ResponseEntity<?> useItem(@Valid @RequestBody UseItemRequest request) {
         inventoryService.useItem(request);
-        return new ResponseEntity<>(String.format("User %d used item (id = %d)", request.userTelegramId(), request.itemId()), HttpStatus.OK);
+        return new ResponseEntity<>(String.format("User %d used item (id = %d)", request.userId(), request.itemId()), HttpStatus.OK);
     }
     
 }
