@@ -8,14 +8,12 @@ import com.swampgame.game.api.dto.request.StartGameRequest;
 import com.swampgame.game.api.dto.response.CreateLobbyResponse;
 import com.swampgame.game.api.dto.response.JoinLobbyResponse;
 import com.swampgame.game.api.dto.response.StartGameResponse;
-import com.swampgame.game.api.dto.response.WsLobbyResponse;
 import com.swampgame.game.domain.entity.Lobby;
 import com.swampgame.game.domain.entity.LobbyPass;
 import com.swampgame.game.domain.entity.LobbyPassId;
 import com.swampgame.game.domain.model.LobbyCache;
 import com.swampgame.game.domain.model.Player;
 import com.swampgame.game.enums.LobbyAction;
-import com.swampgame.game.enums.WsEventType;
 import com.swampgame.game.exception.AbuseOfAuthorityException;
 import com.swampgame.game.exception.GameAlreadyStartedException;
 import com.swampgame.game.exception.InvalidLobbyPasswordException;
@@ -101,9 +99,9 @@ public class LobbyService {
     }
 
     private String configureLobbyName(String passedLobbyName, UserDto user) {
-        if (passedLobbyName != null)
+        if (passedLobbyName != null && passedLobbyName != "")
             return passedLobbyName;
-        if (user.getUsername() == null)
+        else if (user.getUsername() == null || passedLobbyName == "")
             return "Room of " + user.getId();
         else
             return "Room of " + user.getUsername();

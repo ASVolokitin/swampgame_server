@@ -1,6 +1,7 @@
 package com.swampgame.game.service;
 
 import com.swampgame.common.dto.user.request.UpdateUserBalanceRequest;
+import com.swampgame.game.api.dto.response.PlayerChoseCardResponse;
 import com.swampgame.game.api.dto.response.WsLobbyResponse;
 import com.swampgame.game.api.dto.response.WsLobbyUserResponse;
 import com.swampgame.game.api.dto.response.WsResponse;
@@ -115,11 +116,21 @@ public class GameService {
 
             Set<String> targetIds = sessionRegistry.getSessionsByLobbyAndUser(lobbyId,
                     cache.getPlayers().get(i).getUserId());
-            WsLobbyUserResponse response = senderService.constructWsMessage(WsEventType.PLAYER_RECIEVED_CARD, lobbyId,
-                    cache.getPlayers().get(i),
-                    String.format("Player %s got card %s", cache.getPlayers().get(i).getDisplayName(),
+
+            WsLobbyUserResponse<PlayerChoseCardResponse> response = new WsLobbyUserResponse<>();
+            response.setEventType(WsEventType.PLAYER_RECIEVED_CARD);
+            response.setLobbyId(lobbyId);
+            response.setUserId(cache.getPlayers().get(i).getUserId());
+
+            PlayerChoseCardResponse playerChoseCardResponse = new PlayerChoseCardResponse();
+            playerChoseCardResponse
+                    .setCard(cache.getPlayers().get(i).getHand()[cache.getPlayers().get(i).getSelectedCardIndex()]);
+            playerChoseCardResponse
+                    .setMessage(String.format("Player %s got card %s", cache.getPlayers().get(i).getDisplayName(),
                             cache.getPlayers().get(i).getHand()[cache.getPlayers().get(i).getSelectedCardIndex()]
                                     .getValue()));
+            response.setPayload(playerChoseCardResponse);
+
             senderService.sendPrivateMessageToTargetSet(targetIds, response);
 
             cache.getPlayers().get(i).setSelectedCardIndex(0);
