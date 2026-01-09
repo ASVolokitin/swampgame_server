@@ -137,6 +137,7 @@ public class GameService {
             WsLobbyUserResponse<PlayerReceivedCardResponse> response = new WsLobbyUserResponse<>();
 
             response.setEventType(WsEventType.PLAYER_RECIEVED_CARD);
+            response.setDisplayName(player.getDisplayName());
             response.setLobbyId(lobbyId);
             response.setUserId(player.getUserId());
 

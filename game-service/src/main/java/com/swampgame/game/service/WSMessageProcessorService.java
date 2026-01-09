@@ -49,10 +49,7 @@ public class WSMessageProcessorService {
 
                 WebSocketGameSessionContext context = sessionRegistry.getContext(accessor.getUser().getName());
                 LobbyCache cache = lobbyCacheService.get(context.lobbyId());
-
                 WsLobbyUserResponse<String> response = new WsLobbyUserResponse<String>();
-                response.setLobbyId(context.lobbyId());
-                response.setUserId(context.userId());
 
                 log.info("[WS RECEIVER] Choosing card (player {} from lobby {}, session {})",
                                 context.userId(),
@@ -67,6 +64,10 @@ public class WSMessageProcessorService {
                         senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         throw new LobbyCacheNotFoundByIdException(context.lobbyId());
                 }
+
+                response.setLobbyId(context.lobbyId());
+                response.setUserId(context.userId());
+                response.setDisplayName(cache.getPlayerByUserId(context.userId()).getDisplayName());
 
                 Card chosenCard = null;
 
@@ -147,6 +148,7 @@ public class WSMessageProcessorService {
                         lobbyCacheService.put(context.lobbyId(), cache);
 
                         response.setEventType(WsEventType.PLAYER_FOLDED_CARDS);
+                        response.setDisplayName(cache.getPlayerByUserId(context.userId()).getDisplayName());
                         response.setPayload(String.format("Cards folded", context.userId(),
                                         context.lobbyId()));
 

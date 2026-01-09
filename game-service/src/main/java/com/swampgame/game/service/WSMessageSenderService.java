@@ -72,6 +72,7 @@ public class WSMessageSenderService {
         WsLobbyUserResponse<String> response = new WsLobbyUserResponse<String>();
         response.setLobbyId(lobbyId);
         response.setUserId(player.getUserId());
+        response.setDisplayName(player.getDisplayName());
         response.setEventType(eventType);
         response.setPayload(message);
 

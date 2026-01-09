@@ -10,4 +10,5 @@ import lombok.Setter;
 @RequiredArgsConstructor
 public class WsLobbyUserResponse<T> extends WsLobbyResponse<T> {
     private Long userId;
+    private String displayName;
 }
