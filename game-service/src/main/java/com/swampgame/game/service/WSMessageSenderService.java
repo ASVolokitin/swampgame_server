@@ -1,6 +1,7 @@
 package com.swampgame.game.service;
 
 import com.swampgame.game.api.dto.response.WsLobbyUserResponse;
+import com.swampgame.game.api.dto.response.WsResponse;
 import com.swampgame.game.domain.model.Player;
 import com.swampgame.game.enums.WsEventType;
 import lombok.RequiredArgsConstructor;
@@ -8,7 +9,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
-import java.time.Instant;
 import java.util.Set;
 
 @Service
@@ -36,11 +36,11 @@ public class WSMessageSenderService {
                         String.format("Player %s joined the lobby %d", player.getDisplayName(), lobbyId)));
     }
 
-    private void sendPrivateMessage(String userId, String payload) {
+    private <T> void sendPrivateMessage(String userId, WsResponse<T> payload) {
         messagingTemplate.convertAndSendToUser(userId, "/queue/private", payload);
     }
 
-    public void sendPrivateMessageToTargetSet(Set<String> sessionIds, String payload) {
+    public <T> void sendPrivateMessageToTargetSet(Set<String> sessionIds, WsResponse<T> payload) {
         for (String sessionId : sessionIds)
             sendPrivateMessage(sessionId, payload);
     }
@@ -59,10 +59,15 @@ public class WSMessageSenderService {
         return "/topic/lobbies";
     }
 
-    private WsLobbyUserResponse<String> constructWsMessage(WsEventType eventType, Long lobbyId, Player player,
+    public WsLobbyUserResponse<String> constructWsMessage(WsEventType eventType, Long lobbyId, Player player,
             String message) {
 
-        return new WsLobbyUserResponse<String>(lobbyId, player.getUserId(), player.getDisplayName(), eventType, message,
-                Instant.now());
+        WsLobbyUserResponse<String> response = new WsLobbyUserResponse<String>();
+        response.setLobbyId(lobbyId);
+        response.setUserId(player.getUserId());
+        response.setEventType(eventType);
+        response.setPayload(message);
+        
+        return response;
     }
 }

@@ -1,11 +1,13 @@
 package com.swampgame.game.service;
 
 import com.swampgame.game.api.dto.request.ChooseCardRequest;
+import com.swampgame.game.api.dto.response.WsLobbyUserResponse;
 import com.swampgame.game.component.WebSocketSessionRegistry;
 import com.swampgame.game.domain.LobbyConstants;
 import com.swampgame.game.domain.model.Card;
 import com.swampgame.game.domain.model.LobbyCache;
 import com.swampgame.game.domain.model.WebSocketSessionContext;
+import com.swampgame.game.enums.WsEventType;
 import com.swampgame.game.exception.CardsWereNotDealedException;
 import com.swampgame.game.exception.ChosenCardIndexIsOutOfBounds;
 import com.swampgame.game.exception.LobbyCacheNotFoundByIdException;
@@ -45,6 +47,10 @@ public class WSMessageProcessorService {
                 WebSocketSessionContext context = sessionRegistry.getContext(accessor.getUser().getName());
                 LobbyCache cache = lobbyCacheService.get(context.lobbyId());
 
+                WsLobbyUserResponse<String> response = new WsLobbyUserResponse<String>();
+                response.setLobbyId(context.lobbyId());
+                response.setUserId(context.userId());
+
                 log.info("[WS RECEIVER] Choosing card (player {} from lobby {}, session {})",
                                 context.userId(),
                                 context.lobbyId(),
@@ -53,8 +59,9 @@ public class WSMessageProcessorService {
                 Set<String> targetIds = sessionRegistry.getSessionsByLobbyAndUser(context.lobbyId(), context.userId());
 
                 if (cache == null) {
-                        senderService.sendPrivateMessageToTargetSet(targetIds,
-                                        String.format("Lobby with id %d was not found", context.lobbyId()));
+                        response.setEventType(WsEventType.ERROR_GAME_LOBBY_NOT_FOUND);
+                        response.setPayload(String.format("Lobby with id %d was not found", context.lobbyId()));
+                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         throw new LobbyCacheNotFoundByIdException(context.lobbyId());
                 }
 
@@ -66,32 +73,42 @@ public class WSMessageProcessorService {
                                 throw new UnableToChooseCardException(context.userId(), context.lobbyId());
                 } catch (PlayerNotInLobbyException e) {
                         log.info("[WS RECEIVER] Player not in a lobby");
-                        senderService.sendPrivateMessageToTargetSet(targetIds,
-                                        String.format("Player %d is not in a lobby %d", context.userId(),
-                                                        context.lobbyId()));
+
+                        response.setEventType(WsEventType.ERROR_PLAYER_NOT_FOUND_IN_LOBBY);
+                        response.setPayload(String.format("You are not in a lobby %d", context.userId(),
+                                        context.lobbyId()));
+                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         throw e;
                 } catch (PlayerDoesNotOwnThisCardException e) {
                         log.info("[WS RECEIVER] Player does not own this card");
-                        senderService.sendPrivateMessageToTargetSet(targetIds,
-                                        String.format("Player %d does not own the card %s", context.userId(),
-                                                        chosenCard.getValue()));
+
+                        response.setEventType(WsEventType.ERROR_PLAYER_DOESNT_OWN_THIS_CARD);
+                        if (chosenCard != null)
+                                response.setPayload(String.format("You do not own %s", chosenCard.getValue()));
+                        else
+                                response.setPayload("You do not own this card");
+                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         throw e;
                 } catch (ChosenCardIndexIsOutOfBounds e) {
                         log.info("[WS RECEIVER] Chosen card index is out of bounds");
-                        senderService.sendPrivateMessageToTargetSet(targetIds,
-                                        String.format("You can not choose the card with index in [0; 3], not %d",
-                                                        request.chosenCardIndex()));
+
+                        response.setEventType(WsEventType.ERROR_PLAYER_CHOSEN_CARD_INDEX_OUT_OF_BOUNDS);
+                        response.setPayload(String.format("You can not choose the card with index in [0; 3], not %d",
+                                        request.chosenCardIndex()));
+                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         throw e;
                 } catch (UnableToChooseCardException e) {
                         log.info("[WS RECEIVER] Unable to choose a card");
-                        senderService.sendPrivateMessageToTargetSet(targetIds,
-                                        String.format("You can not choose the card with index {}", context.userId(),
-                                                        request.chosenCardIndex()));
+
+                        response.setEventType(WsEventType.ERROR_PLAYER_UNABLE_TO_CHOOSE_CARD);
+                        response.setPayload(String.format("You can not choose the card with index {}", context.userId(),
+                                        request.chosenCardIndex()));
+                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         throw e;
                 }
-
-                senderService.sendPrivateMessageToTargetSet(targetIds,
-                                String.format("Card %s chosen", chosenCard.getValue()));
+                response.setEventType(WsEventType.PLAYER_CHOSE_CARD);
+                response.setPayload(String.format("Card %s chosen", chosenCard.getValue()));
+                senderService.sendPrivateMessageToTargetSet(targetIds, response);
                 lobbyCacheService.put(context.lobbyId(), cache);
                 log.info(String.format("[WS RECEIVER] Player %s chose card ", context.userId()) +
                                 chosenCard.getValue());
@@ -111,9 +128,14 @@ public class WSMessageProcessorService {
 
                 Set<String> targetIds = sessionRegistry.getSessionsByLobbyAndUser(context.lobbyId(), context.userId());
 
+                WsLobbyUserResponse<String> response = new WsLobbyUserResponse<String>();
+                response.setLobbyId(context.lobbyId());
+                response.setUserId(context.userId());
+
                 if (cache == null) {
-                        senderService.sendPrivateMessageToTargetSet(targetIds,
-                                        String.format("Lobby with id %d was not found", context.lobbyId()));
+                        response.setEventType(WsEventType.ERROR_GAME_LOBBY_NOT_FOUND);
+                        response.setPayload(String.format("Lobby with id %d was not found", context.lobbyId()));
+                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         throw new LobbyCacheNotFoundByIdException(context.lobbyId());
                 }
 
@@ -121,28 +143,43 @@ public class WSMessageProcessorService {
                         // gameService.foldCards(context.lobbyId(), context.userId());
                         cache.foldCards(context.userId());
                         lobbyCacheService.put(context.lobbyId(), cache);
-                        senderService.sendPrivateMessageToTargetSet(targetIds, "Cards folded successfully");
+
+                        response.setEventType(WsEventType.PLAYER_FOLDED_CARDS);
+                        response.setPayload(String.format("Cards folded", context.userId(),
+                                        context.lobbyId()));
+
+                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         if (cache.getFoldedPlayersAmount() == cache.getPlayers().size()) {
                                 gameService.finishGame(cache.getLobbyId());
                         }
                 } catch (PlayerNotInLobbyException e) {
                         log.info("[WS RECEIVER] Player not in a lobby");
-                        senderService.sendPrivateMessageToTargetSet(targetIds,
-                                        String.format("Player %d is not in a lobby %d", context.userId(),
-                                                        context.lobbyId()));
+
+                        response.setEventType(WsEventType.ERROR_PLAYER_NOT_FOUND_IN_LOBBY);
+                        response.setPayload(String.format("You are not in a lobby %d", context.userId(),
+                                        context.lobbyId()));
+                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         throw e;
                 } catch (PlayerAlreadyFoldedException e) {
                         log.info("[WS RECEIVER] Player already folded");
-                        senderService.sendPrivateMessageToTargetSet(targetIds, e.getMessage());
+
+                        response.setEventType(WsEventType.ERROR_PLAYER_ALREADY_FOLDED);
+                        response.setPayload("You already folded cards");
+                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         throw e;
                 } catch (PlayerIllegalFoldException e) {
                         log.info("[WS RECEIVER] Player tried to fold illegally");
-                        senderService.sendPrivateMessageToTargetSet(targetIds,
-                                        String.format("-%d$, you rouge!", LobbyConstants.FINE_FOR_ILLEGAL_FOLD));
+
+                        response.setEventType(WsEventType.ERROR_PLAYER_ILLEGAL_FOLD_ATTEMPT);
+                        response.setPayload(String.format("-%d$, you rouge!", LobbyConstants.FINE_FOR_ILLEGAL_FOLD));
+                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         throw e;
                 } catch (CardsWereNotDealedException e) {
                         log.info("[WS RECEIVER] Cards were not dealed for this lobby yet");
-                        senderService.sendPrivateMessageToTargetSet(targetIds, e.getMessage());
+
+                        response.setEventType(WsEventType.ERROR_GAME_CARDS_WERE_NOT_DEALED);
+                        response.setPayload(String.format("Cards were not dealed for lobby %d yet", context.lobbyId()));
+                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         throw e;
                 } finally {
                         lobbyCacheService.put(context.lobbyId(), cache);

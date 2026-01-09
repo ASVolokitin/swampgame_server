@@ -1,12 +1,12 @@
 package com.swampgame.game.api.dto.response;
 
-import com.swampgame.game.enums.WsEventType;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 
-import java.time.Instant;
-
-public record WsLobbyResponse<T>(
-    Long lobbyId,
-    WsEventType eventType,
-    T payload,
-    Instant timestamp
-) {}
+@Getter
+@Setter
+@RequiredArgsConstructor
+public class WsLobbyResponse<T> extends WsResponse<T> {
+    private Long lobbyId;
+}
