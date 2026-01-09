@@ -8,10 +8,7 @@ public record LeaveLobbyRequest(
     Long userId,
 
     @NotNull
-    Long lobbyId,
-
-    @NotNull
-    String password
+    Long lobbyId
 ) {
     
 }
