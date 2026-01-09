@@ -24,6 +24,7 @@ import com.swampgame.game.exception.LobbyPasswordNotSetException;
 import com.swampgame.game.exception.PlayerAlreadyInLobbyException;
 import com.swampgame.game.exception.PlayerNotInLobbyException;
 import com.swampgame.game.feign.IUserClient;
+import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
 import com.swampgame.game.repository.LobbyPassRepository;
 import com.swampgame.game.repository.LobbyRepository;
 import lombok.RequiredArgsConstructor;
@@ -146,6 +147,10 @@ public class LobbyService {
         LobbyCache lobbyCache = lobbyCacheService.get(request.lobbyId());
         if (lobbyCache == null)
             throw new LobbyCacheNotFoundByIdException(lobby.getId());
+
+        if (lobbyCache.getLobbyState() != LobbyState.LS_WAITING_FOR_PLAYERS) {
+            throw new GameAlreadyStartedException(request.lobbyId());
+        }
 
         if (lobbyCache.containsPlayer(request.userId()))
             throw new PlayerAlreadyInLobbyException(user.getId(), lobby.getId());

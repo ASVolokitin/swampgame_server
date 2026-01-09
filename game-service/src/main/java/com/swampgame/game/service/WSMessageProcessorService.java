@@ -7,7 +7,7 @@ import com.swampgame.game.component.WebSocketSessionRegistry;
 import com.swampgame.game.domain.LobbyConstants;
 import com.swampgame.game.domain.model.Card;
 import com.swampgame.game.domain.model.LobbyCache;
-import com.swampgame.game.domain.model.WebSocketSessionContext;
+import com.swampgame.game.domain.model.WebSocketGameSessionContext;
 import com.swampgame.game.enums.WsEventType;
 import com.swampgame.game.exception.CardsWereNotDealedException;
 import com.swampgame.game.exception.ChosenCardIndexIsOutOfBounds;
@@ -47,7 +47,7 @@ public class WSMessageProcessorService {
                         SimpMessageHeaderAccessor accessor,
                         Principal principal) {
 
-                WebSocketSessionContext context = sessionRegistry.getContext(accessor.getUser().getName());
+                WebSocketGameSessionContext context = sessionRegistry.getContext(accessor.getUser().getName());
                 LobbyCache cache = lobbyCacheService.get(context.lobbyId());
 
                 WsLobbyUserResponse<String> response = new WsLobbyUserResponse<String>();
@@ -121,7 +121,7 @@ public class WSMessageProcessorService {
         @SendToUser("/queue/private")
         public void fold(SimpMessageHeaderAccessor accessor, Principal principal) {
 
-                WebSocketSessionContext context = sessionRegistry.getContext(accessor.getUser().getName());
+                WebSocketGameSessionContext context = sessionRegistry.getContext(accessor.getUser().getName());
                 LobbyCache cache = lobbyCacheService.get(context.lobbyId());
 
                 log.info("[WS RECEIVER] Folding cards (player {} from lobby {}, session {})",

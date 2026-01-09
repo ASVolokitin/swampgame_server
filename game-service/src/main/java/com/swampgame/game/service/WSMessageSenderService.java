@@ -27,6 +27,13 @@ public class WSMessageSenderService {
                         String.format("Player %s joined the lobby %d", player.getDisplayName(), lobbyId)));
     }
 
+    public void notifyPlayerCreatedLobby(Player player, Long lobbyId) {
+        messagingTemplate.convertAndSend(getLobbyListTopic(),
+                constructWsMessage(WsEventType.PLAYER_CREATED_LOBBY, lobbyId, player,
+                        String.format("Player %s created the lobby %d", player.getDisplayName(), lobbyId)));
+
+    }
+
     public void notifyPlayerLeftLobby(Player player, Long lobbyId) {
         // messagingTemplate.convertAndSend(getLobbyWebSocketTopic(lobbyId),
         // String.format("Player %s left the lobby", getPlayerName(player)));
@@ -46,13 +53,13 @@ public class WSMessageSenderService {
     }
 
     // private String getLobbyWebSocketTopic(Long lobbyId) {
-    //     return String.format("/topic/lobby/%d", lobbyId);
+    // return String.format("/topic/lobby/%d", lobbyId);
     // }
 
     // private String getPlayerName(UserDto player) {
-    //     if (player.getUsername() != null)
-    //         return player.getUsername();
-    //     return player.getTelegramId().toString();
+    // if (player.getUsername() != null)
+    // return player.getUsername();
+    // return player.getTelegramId().toString();
     // }
 
     private String getLobbyListTopic() {
@@ -67,7 +74,7 @@ public class WSMessageSenderService {
         response.setUserId(player.getUserId());
         response.setEventType(eventType);
         response.setPayload(message);
-        
+
         return response;
     }
 }

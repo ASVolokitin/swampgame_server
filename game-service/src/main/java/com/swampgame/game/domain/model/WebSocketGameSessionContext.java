@@ -1,6 +1,6 @@
 package com.swampgame.game.domain.model;
 
-public record WebSocketSessionContext(
+public record WebSocketGameSessionContext(
     String httpSessionId,
     Long userId,
     Long lobbyId
