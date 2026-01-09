@@ -2,6 +2,7 @@ package com.swampgame.game.service;
 
 import com.swampgame.common.dto.user.request.UpdateUserBalanceRequest;
 import com.swampgame.game.api.dto.response.PlayerChoseCardResponse;
+import com.swampgame.game.api.dto.response.PlayerReceivedCardResponse;
 import com.swampgame.game.api.dto.response.WsLobbyResponse;
 import com.swampgame.game.api.dto.response.WsLobbyUserResponse;
 import com.swampgame.game.api.dto.response.WsResponse;
@@ -96,57 +97,67 @@ public class GameService {
     public void swapCards(Long lobbyId) {
 
         LobbyCache cache = lobbyCacheService.get(lobbyId);
-        if (cache == null)
+        if (cache == null) {
             throw new LobbyCacheNotFoundByIdException(lobbyId);
-        // cache.swapCards();
-
-        Card cardOfLastPlayer = cache.getPlayers().get(cache.getPlayers().size() - 1)
-                .getHand()[cache.getPlayers().get(cache.getPlayers().size() - 1).getSelectedCardIndex()];
-
-        for (int i = cache.getPlayers().size() - 1; i > 0; i--) {
-            cache.getPlayers().get(i).getHand()[cache.getPlayers().get(i).getSelectedCardIndex()] = cache.getPlayers()
-                    .get(i - 1)
-                    .getHand()[cache.getPlayers().get(i - 1).getSelectedCardIndex()];
-
-            log.info("[LOBBY CACHE] Player {} from lobby {} got {} from player {}",
-                    cache.getPlayers().get(i).getDisplayName(),
-                    lobbyId,
-                    cache.getPlayers().get(i).getHand()[cache.getPlayers().get(i).getSelectedCardIndex()].getValue(),
-                    cache.getPlayers().get(i - 1).getDisplayName());
-
-            Set<String> targetIds = sessionRegistry.getSessionsByLobbyAndUser(lobbyId,
-                    cache.getPlayers().get(i).getUserId());
-
-            WsLobbyUserResponse<PlayerChoseCardResponse> response = new WsLobbyUserResponse<>();
-            response.setEventType(WsEventType.PLAYER_RECIEVED_CARD);
-            response.setLobbyId(lobbyId);
-            response.setUserId(cache.getPlayers().get(i).getUserId());
-
-            PlayerChoseCardResponse playerChoseCardResponse = new PlayerChoseCardResponse();
-            playerChoseCardResponse
-                    .setCard(cache.getPlayers().get(i).getHand()[cache.getPlayers().get(i).getSelectedCardIndex()]);
-            playerChoseCardResponse
-                    .setMessage(String.format("Player %s got card %s", cache.getPlayers().get(i).getDisplayName(),
-                            cache.getPlayers().get(i).getHand()[cache.getPlayers().get(i).getSelectedCardIndex()]
-                                    .getValue()));
-            response.setPayload(playerChoseCardResponse);
-
-            senderService.sendPrivateMessageToTargetSet(targetIds, response);
-
-            cache.getPlayers().get(i).setSelectedCardIndex(0);
         }
 
-        cache.getPlayers().get(0).getHand()[cache.getPlayers().get(0).getSelectedCardIndex()] = cardOfLastPlayer;
+        List<Player> players = cache.getPlayers();
+        int playerCount = players.size();
 
-        log.info("[LOBBY CACHE] Player {} from lobby {} got {} from player {}",
-                cache.getPlayers().get(0).getDisplayName(),
-                lobbyId, cache.getPlayers().get(0).getHand()[cache.getPlayers().get(0).getSelectedCardIndex()],
-                cache.getPlayers().get(cache.getPlayers().size() - 1).getDisplayName());
+        int[] selectedIndexes = new int[playerCount];
+        for (int i = 0; i < playerCount; i++) {
+            selectedIndexes[i] = players.get(i).getSelectedCardIndex();
+        }
 
-        cache.getPlayers().get(0).setSelectedCardIndex(0);
+        Card[] rotatedCards = new Card[playerCount];
+        for (int i = 0; i < playerCount; i++) {
+            rotatedCards[i] = players.get(i).getHand()[selectedIndexes[i]];
+        }
+
+        for (int i = 0; i < playerCount; i++) {
+            int fromIndex = (i == 0) ? playerCount - 1 : i - 1;
+            players.get(i).getHand()[selectedIndexes[i]] = rotatedCards[fromIndex];
+        }
+
+        for (int i = 0; i < playerCount; i++) {
+            Player player = players.get(i);
+            Card receivedCard = player.getHand()[selectedIndexes[i]];
+
+            log.info(
+                    "[LOBBY CACHE] Player {} from lobby {} received {}",
+                    player.getDisplayName(),
+                    lobbyId,
+                    receivedCard.getValue());
+
+            Set<String> targetIds = sessionRegistry.getSessionsByLobbyAndUser(
+                    lobbyId,
+                    player.getUserId());
+
+            WsLobbyUserResponse<PlayerReceivedCardResponse> response = new WsLobbyUserResponse<>();
+
+            response.setEventType(WsEventType.PLAYER_RECIEVED_CARD);
+            response.setLobbyId(lobbyId);
+            response.setUserId(player.getUserId());
+
+            PlayerReceivedCardResponse payload = new PlayerReceivedCardResponse();
+            payload.setCard(receivedCard);
+            payload.setMessage(
+                    String.format(
+                            "Player %s got card %s",
+                            player.getDisplayName(),
+                            receivedCard.getValue()));
+            payload.setIdx((long) selectedIndexes[i]);
+
+            response.setPayload(payload);
+
+            senderService.sendPrivateMessageToTargetSet(targetIds, response);
+        }
+
+        for (Player player : players) {
+            player.setSelectedCardIndex(0);
+        }
 
         lobbyCacheService.put(lobbyId, cache);
-
     }
 
     // public void foldCards(Long playerUserId) {
