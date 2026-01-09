@@ -111,24 +111,56 @@ public class LobbyCache implements Serializable {
 
     public void swapCards() {
 
-        Card cardOfLastPlayer = players.get(players.size() - 1)
-                .getHand()[players.get(players.size() - 1).getSelectedCardIndex()];
-
-        for (int i = players.size() - 1; i > 0; i--) {
-            players.get(i).getHand()[players.get(i).getSelectedCardIndex()] = players.get(i - 1)
-                    .getHand()[players.get(i - 1).getSelectedCardIndex()];
-            log.info("[LOBBY CACHE] Player {} from lobby {} got {} from player {}", players.get(i).getDisplayName(),
-                    lobbyId, players.get(i).getHand()[players.get(i).getSelectedCardIndex()].getValue(),
-                    players.get(i - 1).getDisplayName());
-            players.get(i).setSelectedCardIndex(0);
+        // Collect only active (not folded) players
+        ArrayList<Player> activePlayers = new ArrayList<>();
+        for (Player player : players) {
+            if (player != null && player.getFoldOrderNumber() == null) {
+                activePlayers.add(player);
+            }
         }
 
-        players.get(0).getHand()[players.get(0).getSelectedCardIndex()] = cardOfLastPlayer;
+        // Nothing to swap
+        if (activePlayers.size() < 2) {
+            log.info("[LOBBY CACHE] Swap skipped — not enough active players");
+            return;
+        }
+
+        // Store last active player's selected card
+        Player lastPlayer = activePlayers.get(activePlayers.size() - 1);
+        int lastIndex = lastPlayer.getSelectedCardIndex();
+        Card lastCard = lastPlayer.getHand()[lastIndex];
+
+        // Shift cards backwards
+        for (int i = activePlayers.size() - 1; i > 0; i--) {
+            Player current = activePlayers.get(i);
+            Player previous = activePlayers.get(i - 1);
+
+            int currentIndex = current.getSelectedCardIndex();
+            int previousIndex = previous.getSelectedCardIndex();
+
+            current.getHand()[currentIndex] = previous.getHand()[previousIndex];
+
+            log.info("[LOBBY CACHE] Player {} from lobby {} got {} from player {}",
+                    current.getDisplayName(),
+                    lobbyId,
+                    current.getHand()[currentIndex].getValue(),
+                    previous.getDisplayName());
+
+            current.setSelectedCardIndex(0);
+        }
+
+        // Put last card into first active player
+        Player firstPlayer = activePlayers.get(0);
+        int firstIndex = firstPlayer.getSelectedCardIndex();
+        firstPlayer.getHand()[firstIndex] = lastCard;
+
         log.info("[LOBBY CACHE] Player {} from lobby {} got {} from player {}",
-                players.get(0).getDisplayName(),
-                lobbyId, players.get(0).getHand()[players.get(0).getSelectedCardIndex()],
-                players.get(players.size() - 1).getDisplayName());
-        players.get(0).setSelectedCardIndex(0);
+                firstPlayer.getDisplayName(),
+                lobbyId,
+                lastCard.getValue(),
+                lastPlayer.getDisplayName());
+
+        firstPlayer.setSelectedCardIndex(0);
     }
 
     public void foldCards(Long playerUserId) {
