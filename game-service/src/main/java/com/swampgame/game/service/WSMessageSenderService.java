@@ -24,7 +24,7 @@ public class WSMessageSenderService {
 
         messagingTemplate.convertAndSend(getLobbyListTopic(),
                 constructWsMessage(WsEventType.PLAYER_JOINED_LOBBY, lobbyId, player,
-                        String.format("Player %s joined the lobby %d")));
+                        String.format("Player %s joined the lobby %d", player.getDisplayName(), lobbyId)));
     }
 
     public void notifyPlayerLeftLobby(Player player, Long lobbyId) {
@@ -33,7 +33,7 @@ public class WSMessageSenderService {
 
         messagingTemplate.convertAndSend(getLobbyListTopic(),
                 constructWsMessage(WsEventType.PLAYER_LEFT_LOBBY, lobbyId, player,
-                        String.format("Player %s joined the lobby %d")));
+                        String.format("Player %s joined the lobby %d", player.getDisplayName(), lobbyId)));
     }
 
     private void sendPrivateMessage(String userId, String payload) {
