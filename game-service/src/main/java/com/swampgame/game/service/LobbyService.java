@@ -21,6 +21,7 @@ import com.swampgame.game.exception.LobbyCacheNotFoundByIdException;
 import com.swampgame.game.exception.LobbyNotFoundByIdException;
 import com.swampgame.game.exception.LobbyPasswordNotSetException;
 import com.swampgame.game.exception.PlayerAlreadyInLobbyException;
+import com.swampgame.game.exception.PlayerNotInLobbyException;
 import com.swampgame.game.feign.IUserClient;
 import com.swampgame.game.repository.LobbyPassRepository;
 import com.swampgame.game.repository.LobbyRepository;
@@ -172,7 +173,7 @@ public class LobbyService {
                 String.format("User %d joined the lobby %d", request.userId(), request.lobbyId()),
                 LobbyAction.PLAYER_JOINED);
 
-        wsNotificationService.notifyPlayerJoinedLobby(user, lobby.getId());
+        wsNotificationService.notifyPlayerJoinedLobby(player, lobby.getId());
 
         return response;
     }
@@ -183,6 +184,9 @@ public class LobbyService {
 
         LobbyCache cache = Optional.ofNullable(lobbyCacheService.get(lobbyId))
                 .orElseThrow(() -> new LobbyNotFoundByIdException(lobbyId));
+        
+        Player player = cache.getPlayerByUserId(userId);
+        if (player == null) throw new PlayerNotInLobbyException(userId);
 
         if (cache.removePlayer(userId))
             log.info("Removed player {} from lobby {}", userId, lobbyId);
@@ -193,7 +197,7 @@ public class LobbyService {
             lobbyCacheService.put(lobbyId, cache);
         }
 
-        wsNotificationService.notifyPlayerLeftLobby(user, lobbyId);
+        wsNotificationService.notifyPlayerLeftLobby(player, lobbyId);
     }
 
     public StartGameResponse startGame(StartGameRequest request) {

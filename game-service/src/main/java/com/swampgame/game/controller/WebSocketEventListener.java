@@ -3,6 +3,7 @@ package com.swampgame.game.controller;
 import com.swampgame.game.component.WebSocketSessionRegistry;
 import com.swampgame.game.domain.model.WebSocketSessionContext;
 import com.swampgame.game.exception.WebSocketArgumentIsNullException;
+import com.swampgame.game.service.WSMessageSenderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
@@ -22,6 +23,7 @@ import java.util.Map;
 public class WebSocketEventListener {
 
     private final WebSocketSessionRegistry sessionRegistry;
+    private final WSMessageSenderService senderService;
 
     @EventListener
     public void handleConnect(SessionConnectedEvent event) {
@@ -46,8 +48,11 @@ public class WebSocketEventListener {
         System.out.println("JWT Token: " + jwt);
         System.out.println("===========================");
 
+
         WebSocketSessionContext context = new WebSocketSessionContext(httpSessionId, userId, lobbyId);
         sessionRegistry.register(context);
+
+        senderService.sendPrivateMessageToTargetSet(null, httpSessionId);
 
     }
 
