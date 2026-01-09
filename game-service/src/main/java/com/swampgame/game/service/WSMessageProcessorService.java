@@ -182,6 +182,10 @@ public class WSMessageProcessorService {
                         senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         throw e;
                 } finally {
+                        response.setEventType(WsEventType.PLAYER_FOLDED_CARDS);
+                        response.setPayload("You folded cards");
+                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
+                        
                         lobbyCacheService.put(context.lobbyId(), cache);
                 }
         }
