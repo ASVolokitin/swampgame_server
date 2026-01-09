@@ -174,9 +174,7 @@ public class LobbyCache implements Serializable {
             log.info("[GAME CACHE] First fold attempt in lobby {} by player {}", lobbyId, playerUserId);
             try {
                 if (!player.checkFoldAbility()) {
-                    log.info("Current fine is {}", player.getMoneyTaken());
                     player.finePlayer(LobbyConstants.FINE_FOR_ILLEGAL_FOLD);
-                    log.info("Current fine is {}", player.getMoneyTaken());
                     throw new PlayerIllegalFoldException(playerUserId, lobbyId);
                 }
                 this.firstFoldedPlayerId = player.getUserId();

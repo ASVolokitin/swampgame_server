@@ -1,11 +1,11 @@
 package com.swampgame.game.service;
 
 import com.swampgame.common.dto.user.request.UpdateUserBalanceRequest;
-import com.swampgame.game.api.dto.response.PlayerChoseCardResponse;
 import com.swampgame.game.api.dto.response.PlayerReceivedCardResponse;
 import com.swampgame.game.api.dto.response.WsLobbyResponse;
 import com.swampgame.game.api.dto.response.WsLobbyUserResponse;
 import com.swampgame.game.api.dto.response.WsResponse;
+import com.swampgame.game.component.LobbyTaskManager;
 import com.swampgame.game.component.WebSocketSessionRegistry;
 import com.swampgame.game.domain.LobbyConstants;
 import com.swampgame.game.domain.model.Card;
@@ -36,6 +36,7 @@ public class GameService {
     private final WebSocketSessionRegistry sessionRegistry;
     private final WSMessageSenderService senderService;
     private final IUserClient userClient;
+    private final LobbyTaskManager taskManager;
 
     public boolean startGame(Long lobbyId) {
         dealCards(lobbyId);
@@ -124,7 +125,7 @@ public class GameService {
             Card receivedCard = player.getHand()[selectedIndexes[i]];
 
             log.info(
-                    "[LOBBY CACHE] Player {} from lobby {} received {}",
+                    "[GAME] Player {} from lobby {} received {}",
                     player.getDisplayName(),
                     lobbyId,
                     receivedCard.getValue());
@@ -230,6 +231,25 @@ public class GameService {
     // cache.getFoldedPlayersAmount());
     // }
 
+    public void scheduleAutoFoldCards(Long lobbyId) {
+        LobbyCache cache = lobbyCacheService.get(lobbyId);
+        if (cache == null)
+            throw new LobbyCacheNotFoundByIdException(lobbyId);
+
+        for (Player player : cache.getPlayers()) {
+            if (player.getFoldOrderNumber() == null) {
+                Runnable task = () -> {
+                    if (player.getFoldOrderNumber() == null) {
+                        cache.foldCards(player.getUserId());
+                        log.info("[GAME] Cards of player {} were folded automatically", player.getDisplayName());
+                    }
+                };
+                taskManager.scheduleOneTimeLobbyTask(lobbyId, task, LobbyConstants.AUTO_FOLD_TIMEOUT);
+            }
+        }
+
+    }
+
     public void finishGame(Long lobbyId) {
         LobbyCache cache = lobbyCacheService.get(lobbyId);
         if (cache == null)
@@ -258,13 +278,6 @@ public class GameService {
             leaderboardResult.setExpEarned(reward);
 
             leaderboard.add(leaderboardResult);
-
-            // Set<String> targetIds = sessionRegistry.getSessionsByLobbyId(lobbyId);
-            // WsLobbyUserResponse<String> response =
-            // senderService.constructWsMessage(WsEventType.GAME_FINISHED, lobbyId,
-            // player, String.format("Player %d finished the game",
-            // player.getDisplayName()));
-            // senderService.sendPrivateMessageToTargetSet(targetIds, response);
         }
         cache.setLobbyState(LobbyState.LS_GAME_ENDED);
         lobbyCacheService.put(lobbyId, cache);

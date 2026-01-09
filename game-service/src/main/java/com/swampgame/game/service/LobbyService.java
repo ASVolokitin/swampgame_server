@@ -8,6 +8,7 @@ import com.swampgame.game.api.dto.request.StartGameRequest;
 import com.swampgame.game.api.dto.response.CreateLobbyResponse;
 import com.swampgame.game.api.dto.response.JoinLobbyResponse;
 import com.swampgame.game.api.dto.response.StartGameResponse;
+import com.swampgame.game.component.LobbyTaskManager;
 import com.swampgame.game.domain.entity.Lobby;
 import com.swampgame.game.domain.entity.LobbyPass;
 import com.swampgame.game.domain.entity.LobbyPassId;
@@ -45,6 +46,7 @@ public class LobbyService {
     private final LobbyCacheService lobbyCacheService;
     private final GameService gameService;
     private final WSMessageSenderService wsNotificationService;
+    private final LobbyTaskManager taskManager;
 
     private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
@@ -182,9 +184,10 @@ public class LobbyService {
 
         LobbyCache cache = Optional.ofNullable(lobbyCacheService.get(lobbyId))
                 .orElseThrow(() -> new LobbyNotFoundByIdException(lobbyId));
-        
+
         Player player = cache.getPlayerByUserId(userId);
-        if (player == null) throw new PlayerNotInLobbyException(userId);
+        if (player == null)
+            throw new PlayerNotInLobbyException(userId);
 
         if (cache.removePlayer(userId))
             log.info("Removed player {} from lobby {}", userId, lobbyId);
@@ -219,13 +222,22 @@ public class LobbyService {
 
         gameService.startGame(lobby.getId());
 
+        Runnable swapTask = () -> {
+            gameService.swapCards(lobby.getId());
+            log.info("[LOBBY] Swapping cards in lobby {}", lobby.getId());
+        };
+
+        taskManager.scheduleRepeatedLobbyTask(lobby.getId(), swapTask, lobby.getMoveTimeout());
+
         return new StartGameResponse(request.lobbyId(),
                 String.format("Game started in the lobby %d", request.lobbyId()),
                 LobbyAction.GAME_STARTED);
     }
 
     private String getDisplayName(UserDto user) {
-        if (user.getUsername() != null && user.getUsername() != "") return user.getUsername();
-        else return "Player " + user.getId();
+        if (user.getUsername() != null && user.getUsername() != "")
+            return user.getUsername();
+        else
+            return "Player " + user.getId();
     }
 }
