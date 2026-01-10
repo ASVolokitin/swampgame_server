@@ -250,7 +250,7 @@ public class GameService {
                         response.setDisplayName(player.getDisplayName());
                         response.setPayload(String.format("Cards folded"));  
                         senderService.sendPrivateMessageToTargetSet(sessionRegistry.getSessionsByLobbyId(lobbyId), response);
-                        
+                        lobbyCacheService.put(lobbyId, cache);
                         log.info("[GAME] Cards of player {} were folded automatically", player.getDisplayName());
                     }
                 };
@@ -299,5 +299,15 @@ public class GameService {
 
         log.info("Game ended in lobby {}", lobbyId);
     }
+
+    // public Map<Long, Integer> getBoostsMapByUserId(Long userId) {
+    //     Map<Long, Integer> userBoostsMap = userClient.getAllItemsMap(userId).getBody();
+    //     if (userBoostsMap == null) {
+    //         log.info("[GAME] Unable to get boosts for user (id = {})", userId);
+    //        throw new UnableToGetBoostsByUserIdException(userId);
+    //     }
+
+    //    return userBoostsMap;
+    //}
 
 }
