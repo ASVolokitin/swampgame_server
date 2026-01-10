@@ -240,6 +240,7 @@ public class GameService {
             if (player.getFoldOrderNumber() == null) {
                 Runnable task = () -> {
                     LobbyCache currentCache = lobbyCacheService.get(lobbyId);
+                    if (currentCache == null) return;
                     Player currentPlayer = currentCache.getPlayerByUserId(player.getUserId());
                     if (currentPlayer.getFoldOrderNumber() == null) {
                         
@@ -279,6 +280,9 @@ public class GameService {
         if (cache == null)
             throw new LobbyCacheNotFoundByIdException(lobbyId);
 
+        cache.setLobbyState(LobbyState.LS_GAME_ENDED);
+        lobbyCacheService.put(lobbyId, cache);
+
         WsResponse<ArrayList<LeaderboardResult>> response = new WsResponse<>();
         response.setEventType(WsEventType.GAME_FINISHED);
 
@@ -305,8 +309,8 @@ public class GameService {
 
             leaderboard.add(leaderboardResult);
         }
-        cache.setLobbyState(LobbyState.LS_GAME_ENDED);
         lobbyCacheService.remove(lobbyId);
+        taskManager.stopLobbyTask(lobbyId);
 
         response.setPayload(leaderboard);
         Set<String> targetIds = sessionRegistry.getSessionsByLobbyId(lobbyId);
