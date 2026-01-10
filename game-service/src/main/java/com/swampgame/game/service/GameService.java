@@ -240,6 +240,15 @@ public class GameService {
                 Runnable task = () -> {
                     if (player.getFoldOrderNumber() == null) {
                         cache.foldCards(player.getUserId());
+                        
+                        WsLobbyUserResponse<String> response = new WsLobbyUserResponse<String>();
+                        response.setLobbyId(lobbyId);
+                        response.setUserId(player.getUserId());
+                        response.setEventType(WsEventType.PLAYER_FOLDED_CARDS);
+                        response.setDisplayName(player.getDisplayName());
+                        response.setPayload(String.format("Cards folded"));  
+                        senderService.sendPrivateMessageToTargetSet(sessionRegistry.getSessionsByLobbyId(lobbyId), response);
+                        
                         log.info("[GAME] Cards of player {} were folded automatically", player.getDisplayName());
                     }
                 };
