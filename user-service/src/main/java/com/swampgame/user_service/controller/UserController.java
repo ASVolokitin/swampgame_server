@@ -19,6 +19,7 @@ import com.swampgame.common.dto.response.Response;
 import com.swampgame.common.dto.user.UserDto;
 import com.swampgame.common.dto.user.request.DecreaseOrZeroizeUserBalanceRequest;
 import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
+import com.swampgame.common.dto.user.request.IncreaseUserExpRequest;
 import com.swampgame.common.dto.user.request.UpdateUserBalanceRequest;
 import com.swampgame.user_service.dto.request.CreateUserRequest;
 import com.swampgame.user_service.dto.request.GetOrCreateByTgIdRequest;
@@ -106,5 +107,11 @@ public class UserController {
         userService.decreaseOrZeroizeBalance(request);
         return new ResponseEntity<>(new Response(String.format("Balance of user (id = %d) was increased by %d",
                 request.userId(), request.amountOfMoneyToTake())), HttpStatus.OK);
+    }
+
+    @PostMapping("/increase_exp/")
+    public ResponseEntity<?> addExp(@Valid @RequestBody IncreaseUserExpRequest request) {
+        userService.increaseExp(request);
+        return new ResponseEntity<>(new Response(String.format("Experience of user (id = %d) was increased by %d", request.userId(), request.addedExp())), HttpStatus.OK);
     }
 }

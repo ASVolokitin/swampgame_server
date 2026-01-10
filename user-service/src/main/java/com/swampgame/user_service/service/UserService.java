@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.swampgame.common.dto.user.request.DecreaseOrZeroizeUserBalanceRequest;
 import com.swampgame.common.dto.user.request.IncreaseUserBalanceRequest;
+import com.swampgame.common.dto.user.request.IncreaseUserExpRequest;
 import com.swampgame.common.dto.user.request.UpdateUserBalanceRequest;
 import com.swampgame.user_service.dto.request.CreateUserRequest;
 import com.swampgame.user_service.dto.request.PatchUserRequest;
@@ -98,6 +99,23 @@ public class UserService {
     public Long updateBalance(UpdateUserBalanceRequest request) {
         User user = getUserById(request.userId());
         user.setBalance(Math.max(0, user.getBalance() + request.delta()));
+        userRepository.save(user);
+
+        return user.getId();
+    }
+
+    public Long increaseExp(IncreaseUserExpRequest request) {
+        User user = getUserById(request.userId());
+        Integer expLeftToAdd = request.addedExp();
+
+        if (expLeftToAdd >= (user.getLevel() * 100) - user.getXp()) {
+            while (expLeftToAdd >= (user.getLevel() * 100) - user.getXp()) {
+                expLeftToAdd -= (user.getLevel() * 100) - user.getXp();
+                user.setLevel(user.getLevel() + 1);
+                user.setXp(0);
+            }
+        }
+        user.setXp(user.getXp() + expLeftToAdd);
         userRepository.save(user);
 
         return user.getId();

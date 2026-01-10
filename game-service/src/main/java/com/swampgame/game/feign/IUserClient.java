@@ -1,6 +1,7 @@
 package com.swampgame.game.feign;
 
 import com.swampgame.common.dto.user.UserDto;
+import com.swampgame.common.dto.user.request.IncreaseUserExpRequest;
 import com.swampgame.common.dto.user.request.UpdateUserBalanceRequest;
 import jakarta.validation.Valid;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -18,5 +19,8 @@ public interface IUserClient {
 
     @PostMapping("/update_balance/")
     public ResponseEntity<?> updateBalance(@Valid @RequestBody UpdateUserBalanceRequest request);
+
+    @PostMapping("/increase_exp/")
+    public ResponseEntity<?> addExp(@Valid @RequestBody IncreaseUserExpRequest request);
 
 }

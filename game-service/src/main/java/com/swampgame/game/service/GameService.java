@@ -1,5 +1,6 @@
 package com.swampgame.game.service;
 
+import com.swampgame.common.dto.user.request.IncreaseUserExpRequest;
 import com.swampgame.common.dto.user.request.UpdateUserBalanceRequest;
 import com.swampgame.game.api.dto.response.PlayerReceivedCardResponse;
 import com.swampgame.game.api.dto.response.WsLobbyResponse;
@@ -267,6 +268,8 @@ public class GameService {
             Long totalEarned = Long.valueOf(player.getMoneyEarned() - player.getMoneyTaken());
             UpdateUserBalanceRequest request = new UpdateUserBalanceRequest(player.getUserId(), totalEarned);
             userClient.updateBalance(request);
+            IncreaseUserExpRequest expRequest = new IncreaseUserExpRequest(player.getUserId(), (totalEarned).intValue());
+            userClient.addExp(expRequest);
 
             LeaderboardResult leaderboardResult = new LeaderboardResult();
             leaderboardResult.setUserId(player.getUserId());

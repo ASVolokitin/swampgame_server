@@ -130,7 +130,7 @@ public class WSMessageProcessorService {
                                 context.lobbyId(),
                                 context.httpSessionId());
 
-                Set<String> targetIds = sessionRegistry.getSessionsByLobbyAndUser(context.lobbyId(), context.userId());
+                Set<String> targetIds = sessionRegistry.getSessionsByLobbyId(context.lobbyId());
 
                 WsLobbyUserResponse<String> response = new WsLobbyUserResponse<String>();
                 response.setLobbyId(context.lobbyId());
@@ -149,8 +149,8 @@ public class WSMessageProcessorService {
 
                         response.setEventType(WsEventType.PLAYER_FOLDED_CARDS);
                         response.setDisplayName(cache.getPlayerByUserId(context.userId()).getDisplayName());
-                        response.setPayload(String.format("Cards folded", context.userId(),
-                                        context.lobbyId()));
+                        response.setPayload(String.format("Player %s folded cards",
+                                        cache.getPlayerByUserId(context.userId()).getDisplayName()));
 
                         if (cache.getLobbyState() == LobbyState.LS_FIRST_FOLD_PROCESSED) {
                                 taskManager.stopLobbyTask(context.lobbyId());
