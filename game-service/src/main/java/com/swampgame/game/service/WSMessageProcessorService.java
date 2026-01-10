@@ -154,6 +154,7 @@ public class WSMessageProcessorService {
 
                         if (cache.getLobbyState() == LobbyState.LS_FIRST_FOLD_PROCESSED) {
                                 taskManager.stopLobbyTask(context.lobbyId());
+                                cache.setLobbyState(LobbyState.LS_WAITING_FOR_OTHER_FOLDS);
                                 Set<String> lobbyTargetIds = sessionRegistry.getSessionsByLobbyId(cache.getLobbyId());
                                 WsLobbyUserResponse<String> wsResponse = new WsLobbyUserResponse<String>();
                                 wsResponse.setLobbyId(cache.getLobbyId());
