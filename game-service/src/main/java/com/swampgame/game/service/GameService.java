@@ -253,12 +253,12 @@ public class GameService {
                         response.setDisplayName(player.getDisplayName());
                         response.setPayload(String.format("Cards folded"));  
                         senderService.sendPrivateMessageToTargetSet(sessionRegistry.getSessionsByLobbyId(lobbyId), response);
-                        lobbyCacheService.put(lobbyId, cache);
+                        lobbyCacheService.put(lobbyId, currentCache);
                         if (cache.getFoldedPlayersAmount() == cache.getPlayers().size()) {
-                                finishGame(cache.getLobbyId());
+                                finishGame(currentCache.getLobbyId());
                                 lobbyCacheService.remove(lobbyId);
                         }
-                        lobbyCacheService.put(lobbyId, cache);
+                        lobbyCacheService.put(lobbyId, currentCache);
                         log.info("[GAME] Cards of player {} were folded automatically", player.getDisplayName());
 
                         if (currentCache.getFoldedPlayersAmount() == currentCache.getPlayers().size()) {

@@ -50,11 +50,11 @@ public class LobbyTaskManager {
 
     private Runnable prepareTaskWrap(Runnable task, Long lobbyId) {
         Runnable taskWrap = () -> {
-            try {
+            // try {
                 task.run();
-            } catch (Exception e) {
-                log.error("Task for lobby {} failed: {}", lobbyId, e.getMessage());
-            }
+            // } catch (Exception e) {
+               // log.error("Task for lobby {} failed: {}", lobbyId, e.getMessage());
+            //}
         };
 
         return taskWrap;
