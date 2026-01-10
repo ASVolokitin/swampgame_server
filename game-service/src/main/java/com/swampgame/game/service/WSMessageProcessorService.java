@@ -174,6 +174,7 @@ public class WSMessageProcessorService {
 
                                 gameService.scheduleAutoFoldCards(context.lobbyId());
                                 senderService.sendPrivateMessageToTargetSet(targetIds, response);
+                                lobbyCacheService.put(context.lobbyId(), cache);
                         }
                         if (cache.getFoldedPlayersAmount() == cache.getPlayers().size()) {
                                 gameService.finishGame(cache.getLobbyId());
