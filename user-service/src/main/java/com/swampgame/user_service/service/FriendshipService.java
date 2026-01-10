@@ -39,16 +39,32 @@ public class FriendshipService {
         return friendshipRepository.findByRequester_IdAndStatus(userId, FriendshipStatus.PENDING);
     }
 
+    public boolean areFriends(Long user1Id, Long user2Id) {
+        if (user1Id.equals(user2Id)) {
+            return false; // or true, depending on your business rules
+        }
+
+        return friendshipRepository.existsFriendshipBetween(
+                user1Id,
+                user2Id,
+                FriendshipStatus.ACCEPTED);
+    }
+
     public FriendshipId offerFriendship(FriendshipRequest request) {
 
-        User requester = userService.getUserById(request.requesterUserId());
-        User addressee = userService.getUserById(request.addresseeUserId());
+        Long requesterId = request.requesterUserId();
+        Long addresseeId = request.addresseeUserId();
 
-        friendshipRepository.findByRequesterAndAddressee(requester, addressee)
-                .ifPresent(f -> {
-                    throw new FriendshipAlreadyExistsException(
-                            requester.getId(), addressee.getId());
-                });
+        if (requesterId.equals(addresseeId)) {
+            throw new IllegalArgumentException("Cannot friend yourself");
+        }
+
+        if (friendshipRepository.existsAnyFriendshipBetween(requesterId, addresseeId)) {
+            throw new FriendshipAlreadyExistsException(requesterId, addresseeId);
+        }
+
+        User requester = userService.getUserById(requesterId);
+        User addressee = userService.getUserById(addresseeId);
 
         Friendship friendship = new Friendship(requester, addressee);
         return friendshipRepository.save(friendship).getId();

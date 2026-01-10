@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -85,5 +86,13 @@ public class FriendshipController {
                 new Response(
                         "Deleted friendship between %d and %d"
                                 .formatted(request.requesterUserId(), request.addresseeUserId())));
+    }
+
+    @GetMapping("/are-friends")
+    public ResponseEntity<?> areFriends(
+            @RequestParam Long user1,
+            @RequestParam Long user2) {
+        boolean result = friendshipService.areFriends(user1, user2);
+        return ResponseEntity.ok(result);
     }
 }
