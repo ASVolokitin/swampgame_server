@@ -292,7 +292,6 @@ public class GameService {
             leaderboard.add(leaderboardResult);
         }
         cache.setLobbyState(LobbyState.LS_GAME_ENDED);
-        lobbyCacheService.remove(lobbyId);
 
         response.setPayload(leaderboard);
         Set<String> targetIds = sessionRegistry.getSessionsByLobbyId(lobbyId);
