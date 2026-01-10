@@ -62,10 +62,6 @@ public class GameService {
         return false;
     }
 
-    public boolean finishGame() {
-        return false;
-    }
-
     private void dealCards(Long lobbyId) {
 
         LobbyCache cache = lobbyCacheService.get(lobbyId);
@@ -282,6 +278,7 @@ public class GameService {
             leaderboard.add(leaderboardResult);
         }
         cache.setLobbyState(LobbyState.LS_GAME_ENDED);
+        cache.setPlayers(new ArrayList<>());
         lobbyCacheService.put(lobbyId, cache);
 
         response.setPayload(leaderboard);
