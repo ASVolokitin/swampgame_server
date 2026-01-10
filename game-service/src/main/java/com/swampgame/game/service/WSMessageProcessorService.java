@@ -136,6 +136,8 @@ public class WSMessageProcessorService {
                                 context.httpSessionId());
 
                 Set<String> targetIds = sessionRegistry.getSessionsByLobbyId(context.lobbyId());
+                Set<String> initiatorTargetIds = sessionRegistry.getSessionsByLobbyAndUser(context.lobbyId(),
+                                context.userId());
 
                 WsLobbyUserResponse<String> response = new WsLobbyUserResponse<String>();
                 response.setLobbyId(context.lobbyId());
@@ -171,6 +173,7 @@ public class WSMessageProcessorService {
                                 senderService.sendPrivateMessageToTargetSet(lobbyTargetIds, wsResponse);
 
                                 gameService.scheduleAutoFoldCards(context.lobbyId());
+                                senderService.sendPrivateMessageToTargetSet(targetIds, response);
                         }
                         if (cache.getFoldedPlayersAmount() == cache.getPlayers().size()) {
                                 gameService.finishGame(cache.getLobbyId());
@@ -183,6 +186,7 @@ public class WSMessageProcessorService {
                         response.setPayload(String.format("You are not in a lobby %d", context.userId(),
                                         context.lobbyId()));
                         lobbyCacheService.put(context.lobbyId(), cache);
+                        senderService.sendPrivateMessageToTargetSet(initiatorTargetIds, response);
                         throw e;
                 } catch (PlayerAlreadyFoldedException e) {
                         log.info("[WS RECEIVER] Player already folded");
@@ -190,6 +194,7 @@ public class WSMessageProcessorService {
                         response.setEventType(WsEventType.ERROR_PLAYER_ALREADY_FOLDED);
                         response.setPayload("You already folded cards");
                         lobbyCacheService.put(context.lobbyId(), cache);
+                        senderService.sendPrivateMessageToTargetSet(initiatorTargetIds, response);
                         throw e;
                 } catch (PlayerIllegalFoldException e) {
                         log.info("[WS RECEIVER] Player tried to fold illegally");
@@ -197,6 +202,7 @@ public class WSMessageProcessorService {
                         response.setEventType(WsEventType.ERROR_PLAYER_ILLEGAL_FOLD_ATTEMPT);
                         response.setPayload(String.format("-%d$, you rouge!", LobbyConstants.FINE_FOR_ILLEGAL_FOLD));
                         lobbyCacheService.put(context.lobbyId(), cache);
+                        senderService.sendPrivateMessageToTargetSet(initiatorTargetIds, response);
                         throw e;
                 } catch (CardsWereNotDealedException e) {
                         log.info("[WS RECEIVER] Cards were not dealed for this lobby yet");
@@ -204,10 +210,8 @@ public class WSMessageProcessorService {
                         response.setEventType(WsEventType.ERROR_GAME_CARDS_WERE_NOT_DEALED);
                         response.setPayload(String.format("Cards were not dealed for lobby %d yet", context.lobbyId()));
                         lobbyCacheService.put(context.lobbyId(), cache);
+                        senderService.sendPrivateMessageToTargetSet(initiatorTargetIds, response);
                         throw e;
-                } finally {
-                        senderService.sendPrivateMessageToTargetSet(targetIds, response);
-                        lobbyCacheService.put(context.lobbyId(), cache);
                 }
         }
 }
