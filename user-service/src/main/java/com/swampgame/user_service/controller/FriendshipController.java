@@ -1,5 +1,5 @@
 package com.swampgame.user_service.controller;
- 
+
 import com.swampgame.common.dto.response.Response;
 import com.swampgame.user_service.dto.request.FriendshipRequest;
 import com.swampgame.user_service.model.Friendship;
@@ -24,60 +24,66 @@ public class FriendshipController {
 
     private final FriendshipService friendshipService;
 
-    @GetMapping("/{telegramId}")
-    public ResponseEntity<?> getAllFriendshipsByUserTelegramId(@PathVariable Long telegramId) {
-        return new ResponseEntity<>(friendshipService.getAllFriendshipsByUserTelegramId(telegramId)
-            .stream()
-            .map(Friendship::toDto)
-            .toList(),
-             HttpStatus.OK);
+    @GetMapping("/{userId}")
+    public ResponseEntity<?> getAllFriendships(@PathVariable Long userId) {
+        return ResponseEntity.ok(
+                friendshipService.getAllFriendshipsByUserId(userId)
+                        .stream()
+                        .map(Friendship::toDto)
+                        .toList());
     }
 
-    @GetMapping("/friends/{telegramId}")
-    public ResponseEntity<?> getAllFriendsByUserTelegramId(@PathVariable Long telegramId) {
-        return new ResponseEntity<>(friendshipService.getAllFriendsByUserTelegramId(telegramId)
-            .stream()
-            .map(Friendship::toDto)
-            .toList(),
-             HttpStatus.OK);
+    @GetMapping("/friends/{userId}")
+    public ResponseEntity<?> getAllFriends(@PathVariable Long userId) {
+        return ResponseEntity.ok(
+                friendshipService.getAllFriendsByUserId(userId)
+                        .stream()
+                        .map(Friendship::toDto)
+                        .toList());
     }
 
-    @GetMapping("/requests/incoming/{telegramId}")
-    public ResponseEntity<?> getIncomingFriendRequestsByUserTelegramId(@PathVariable Long telegramId) {
-        return new ResponseEntity<>(friendshipService.getIncomingFriendReqestsByUserTelegramId(telegramId)
-            .stream()
-            .map(Friendship::toDto)
-            .toList(),
-             HttpStatus.OK);
+    @GetMapping("/requests/incoming/{userId}")
+    public ResponseEntity<?> getIncomingRequests(@PathVariable Long userId) {
+        return ResponseEntity.ok(
+                friendshipService.getIncomingFriendRequestsByUserId(userId)
+                        .stream()
+                        .map(Friendship::toDto)
+                        .toList());
     }
 
-    @GetMapping("/requests/outcoming/{telegramId}")
-    public ResponseEntity<?> getOutgoingFriendReqestsByUserTelegramId(@PathVariable Long telegramId) {
-        return new ResponseEntity<>(friendshipService.getOutgoingFriendReqestsByUserTelegramId(telegramId)
-            .stream()
-            .map(Friendship::toDto)
-            .toList(),
-             HttpStatus.OK);
+    @GetMapping("/requests/outgoing/{userId}")
+    public ResponseEntity<?> getOutgoingRequests(@PathVariable Long userId) {
+        return ResponseEntity.ok(
+                friendshipService.getOutgoingFriendRequestsByUserId(userId)
+                        .stream()
+                        .map(Friendship::toDto)
+                        .toList());
     }
-    
-    @PostMapping("/")
+
+    @PostMapping
     public ResponseEntity<?> offerFriendship(@Valid @RequestBody FriendshipRequest request) {
         friendshipService.offerFriendship(request);
-        Response response = new Response(String.format("Offered friendship from %d to %d", request.requesterTelegramId(), request.addresseeTelegramId()));
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new Response(
+                        "Offered friendship from %d to %d"
+                                .formatted(request.requesterUserId(), request.addresseeUserId())));
     }
 
     @PatchMapping("/accept")
     public ResponseEntity<?> acceptFriendship(@Valid @RequestBody FriendshipRequest request) {
         friendshipService.acceptFriendship(request);
-        Response response = new Response(String.format("User %d accepted friend request from user %d", request.addresseeTelegramId(), request.requesterTelegramId()));
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.ok(
+                new Response(
+                        "User %d accepted friend request from user %d"
+                                .formatted(request.addresseeUserId(), request.requesterUserId())));
     }
 
-    @DeleteMapping("/")
+    @DeleteMapping
     public ResponseEntity<?> deleteFriendship(@Valid @RequestBody FriendshipRequest request) {
         friendshipService.deleteFriendship(request);
-        Response response = new Response(String.format("Deleted friendship between %d and %d", request.requesterTelegramId(), request.addresseeTelegramId()));
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.ok(
+                new Response(
+                        "Deleted friendship between %d and %d"
+                                .formatted(request.requesterUserId(), request.addresseeUserId())));
     }
 }

@@ -7,12 +7,11 @@ import jakarta.validation.constraints.NotNull;
 public record FriendshipRequest(
 
     @NotNull
-    @Min(value = 0)
-    Long requesterTelegramId,
+    @Min(0)
+    Long requesterUserId,
 
     @NotNull
-    @Min(value = 0)
-    Long addresseeTelegramId
+    @Min(0)
+    Long addresseeUserId
 
-)
-implements Request {}
+) implements Request {}

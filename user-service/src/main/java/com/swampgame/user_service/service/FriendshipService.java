@@ -20,47 +20,49 @@ public class FriendshipService {
     private final FriendshipRepository friendshipRepository;
     private final UserService userService;
 
-    public List<Friendship> getAllFriendshipsByUserTelegramId(Long telegramId) {
+    public List<Friendship> getAllFriendshipsByUserId(Long userId) {
+        return friendshipRepository.findByAddressee_IdOrRequester_Id(userId, userId);
+    }
+
+    public List<Friendship> getAllFriendsByUserId(Long userId) {
         return friendshipRepository
-                .findByAddressee_TelegramIdOrRequester_TelegramId(telegramId, telegramId);
+                .findByStatusAndRequester_IdOrStatusAndAddressee_Id(
+                        FriendshipStatus.ACCEPTED, userId,
+                        FriendshipStatus.ACCEPTED, userId);
     }
 
-    public List<Friendship> getAllFriendsByUserTelegramId(Long telegramId) {
-        return friendshipRepository.findByAddressee_telegramIdAndStatus(telegramId, FriendshipStatus.ACCEPTED);
+    public List<Friendship> getIncomingFriendRequestsByUserId(Long userId) {
+        return friendshipRepository.findByAddressee_IdAndStatus(userId, FriendshipStatus.PENDING);
     }
 
-    public List<Friendship> getIncomingFriendReqestsByUserTelegramId(Long telegramId) {
-        return friendshipRepository.findByAddressee_telegramIdAndStatus(telegramId, FriendshipStatus.PENDING);
-    }
-
-    public List<Friendship> getOutgoingFriendReqestsByUserTelegramId(Long telegramId) {
-        return friendshipRepository.findByRequester_telegramIdAndStatus(telegramId, FriendshipStatus.PENDING);
+    public List<Friendship> getOutgoingFriendRequestsByUserId(Long userId) {
+        return friendshipRepository.findByRequester_IdAndStatus(userId, FriendshipStatus.PENDING);
     }
 
     public FriendshipId offerFriendship(FriendshipRequest request) {
 
-        User requester = userService.getUserByTelegramId(request.requesterTelegramId());
-        User addressee = userService.getUserByTelegramId(request.addresseeTelegramId());
+        User requester = userService.getUserById(request.requesterUserId());
+        User addressee = userService.getUserById(request.addresseeUserId());
 
-        boolean exists = friendshipRepository.findByRequesterAndAddressee(requester, addressee).isPresent();
-
-        if (exists) {
-            throw new FriendshipAlreadyExistsException(requester.getId(), addressee.getId());
-        }
+        friendshipRepository.findByRequesterAndAddressee(requester, addressee)
+                .ifPresent(f -> {
+                    throw new FriendshipAlreadyExistsException(
+                            requester.getId(), addressee.getId());
+                });
 
         Friendship friendship = new Friendship(requester, addressee);
-        friendship = friendshipRepository.save(friendship);
-        return friendship.getId();
+        return friendshipRepository.save(friendship).getId();
     }
 
     public FriendshipId acceptFriendship(FriendshipRequest request) {
 
-        User requester = userService.getUserByTelegramId(request.requesterTelegramId());
-        User addressee = userService.getUserByTelegramId(request.addresseeTelegramId());
+        User requester = userService.getUserById(request.requesterUserId());
+        User addressee = userService.getUserById(request.addresseeUserId());
 
         Friendship friendship = friendshipRepository
                 .findByRequesterAndAddressee(requester, addressee)
-                .orElseThrow(() -> new FriendshipDoesNotExistException(requester.getId(), addressee.getId()));
+                .orElseThrow(() -> new FriendshipDoesNotExistException(
+                        requester.getId(), addressee.getId()));
 
         friendship.setStatus(FriendshipStatus.ACCEPTED);
         return friendshipRepository.save(friendship).getId();
@@ -68,14 +70,14 @@ public class FriendshipService {
 
     public void deleteFriendship(FriendshipRequest request) {
 
-        User requester = userService.getUserByTelegramId(request.requesterTelegramId());
-        User addressee = userService.getUserByTelegramId(request.addresseeTelegramId());
+        User requester = userService.getUserById(request.requesterUserId());
+        User addressee = userService.getUserById(request.addresseeUserId());
 
         Friendship friendship = friendshipRepository
                 .findByRequesterAndAddressee(requester, addressee)
-                .orElseThrow(() -> new FriendshipDoesNotExistException(requester.getId(), addressee.getId()));
+                .orElseThrow(() -> new FriendshipDoesNotExistException(
+                        requester.getId(), addressee.getId()));
 
         friendshipRepository.delete(friendship);
     }
-
 }

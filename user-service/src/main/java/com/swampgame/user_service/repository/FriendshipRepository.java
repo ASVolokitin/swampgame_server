@@ -11,14 +11,17 @@ import java.util.Optional;
 
 public interface FriendshipRepository extends JpaRepository<Friendship, FriendshipId> {
 
-    List<Friendship> findByAddressee_TelegramIdOrRequester_TelegramId(
-            Long addresseeTelegramId,
-            Long requesterTelegramId);
+    List<Friendship> findByAddressee_IdOrRequester_Id(
+            Long addresseeId,
+            Long requesterId);
 
-    List<Friendship> findByRequester_telegramIdAndStatus(Long telegramId, FriendshipStatus status);
+    List<Friendship> findByRequester_IdAndStatus(Long requesterId, FriendshipStatus status);
 
-    List<Friendship> findByAddressee_telegramIdAndStatus(Long telegramId, FriendshipStatus status);
+    List<Friendship> findByAddressee_IdAndStatus(Long addresseeId, FriendshipStatus status);
 
     Optional<Friendship> findByRequesterAndAddressee(User requester, User addressee);
 
+    List<Friendship> findByStatusAndRequester_IdOrStatusAndAddressee_Id(
+            FriendshipStatus status1, Long requesterId,
+            FriendshipStatus status2, Long addresseeId);
 }

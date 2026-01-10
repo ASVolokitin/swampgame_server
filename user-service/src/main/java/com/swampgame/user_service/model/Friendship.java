@@ -46,11 +46,11 @@ public class Friendship {
     }
 
     public FriendshipDto toDto() {
-    return new FriendshipDto(
-            this.requester.getTelegramId(),
-            this.addressee.getTelegramId(),
-            this.status.name(),
-            this.createdAt
-    );
-}
+        return new FriendshipDto(
+                this.requester.getId(),
+                this.addressee.getId(),
+                this.status.name(),
+                this.createdAt);
+    }
+
 }
