@@ -21,7 +21,8 @@ public class FriendshipService {
     private final UserService userService;
 
     public List<Friendship> getAllFriendshipsByUserTelegramId(Long telegramId) {
-        return friendshipRepository.findByUserTelegramIdAndStatus(telegramId);
+        return friendshipRepository
+                .findByAddressee_TelegramIdOrRequester_TelegramId(telegramId, telegramId);
     }
 
     public List<Friendship> getAllFriendsByUserTelegramId(Long telegramId) {
