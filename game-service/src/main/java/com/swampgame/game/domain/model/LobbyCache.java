@@ -14,7 +14,6 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Iterator;
 
@@ -111,7 +110,6 @@ public class LobbyCache implements Serializable {
     }
 
     public void swapCards() {
-
         // Collect only active (not folded) players
         ArrayList<Player> activePlayers = new ArrayList<>();
         for (Player player : players) {
@@ -162,7 +160,6 @@ public class LobbyCache implements Serializable {
                 lastPlayer.getDisplayName());
 
         firstPlayer.setSelectedCardIndex(0);
-        this.lastSwapTimestamp = Instant.now().toEpochMilli();
     }
 
     public void foldCards(Long playerUserId) {
