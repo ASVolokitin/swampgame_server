@@ -45,6 +45,8 @@ public class LobbyCacheService {
     }
 
     public void put(Long id, LobbyCache lobbyCache) {
+        log.info("Saving lobby {}", id);
+        log.info(lobbyCache.toString());
         lobbyCacheMap.set(id, lobbyCache);
     }
 
@@ -53,6 +55,7 @@ public class LobbyCacheService {
     }
 
     public void remove(Long id) {
+        log.info("Removing lobby {} from cache", id);
         lobbyCacheMap.delete(id);
     }
 

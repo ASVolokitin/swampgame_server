@@ -18,7 +18,6 @@ public class Player implements Serializable {
 
     private Long userId;
     private Long lobbyId;
-    private Integer position;
     private int moneyEarned = 0;
     private int moneyTaken = 0;
     private String displayName;

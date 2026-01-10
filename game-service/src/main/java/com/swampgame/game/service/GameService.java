@@ -17,7 +17,6 @@ import com.swampgame.game.enums.CardRank;
 import com.swampgame.game.enums.CardSuit;
 import com.swampgame.game.enums.WsEventType;
 import com.swampgame.game.exception.LobbyCacheNotFoundByIdException;
-import com.swampgame.game.exception.UnableToGetBoostsByUserIdException;
 import com.swampgame.game.feign.IUserClient;
 import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
 import lombok.RequiredArgsConstructor;
@@ -240,8 +239,12 @@ public class GameService {
         for (Player player : cache.getPlayers()) {
             if (player.getFoldOrderNumber() == null) {
                 Runnable task = () -> {
-                    if (cache.getPlayerByUserId(player.getUserId()).getFoldOrderNumber() == null) {
-                        cache.foldCards(player.getUserId());
+                    LobbyCache currentCache = lobbyCacheService.get(lobbyId);
+                    Player currentPlayer = currentCache.getPlayerByUserId(player.getUserId());
+                    if (currentPlayer.getFoldOrderNumber() == null) {
+                        
+                        currentCache.foldCards(player.getUserId());
+                        lobbyCacheService.put(lobbyId, currentCache);
                         
                         WsLobbyUserResponse<String> response = new WsLobbyUserResponse<String>();
                         response.setLobbyId(lobbyId);
@@ -257,6 +260,12 @@ public class GameService {
                         }
                         lobbyCacheService.put(lobbyId, cache);
                         log.info("[GAME] Cards of player {} were folded automatically", player.getDisplayName());
+
+                        if (currentCache.getFoldedPlayersAmount() == currentCache.getPlayers().size()) {
+                                finishGame(currentCache.getLobbyId());
+                        }
+                        // lobbyCacheService.put(lobbyId, currentCache);
+                        
                     }
                 };
                 taskManager.scheduleOneTimeLobbyTask(lobbyId, task, LobbyConstants.AUTO_FOLD_TIMEOUT);
@@ -297,6 +306,7 @@ public class GameService {
             leaderboard.add(leaderboardResult);
         }
         cache.setLobbyState(LobbyState.LS_GAME_ENDED);
+        lobbyCacheService.remove(lobbyId);
 
         response.setPayload(leaderboard);
         Set<String> targetIds = sessionRegistry.getSessionsByLobbyId(lobbyId);
