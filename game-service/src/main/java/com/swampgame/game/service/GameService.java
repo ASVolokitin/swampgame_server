@@ -240,7 +240,7 @@ public class GameService {
         for (Player player : cache.getPlayers()) {
             if (player.getFoldOrderNumber() == null) {
                 Runnable task = () -> {
-                    if (player.getFoldOrderNumber() == null) {
+                    if (cache.getPlayerByUserId(player.getUserId()).getFoldOrderNumber() == null) {
                         cache.foldCards(player.getUserId());
                         
                         WsLobbyUserResponse<String> response = new WsLobbyUserResponse<String>();

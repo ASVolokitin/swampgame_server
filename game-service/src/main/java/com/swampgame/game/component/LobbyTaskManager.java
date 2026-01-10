@@ -29,7 +29,7 @@ public class LobbyTaskManager {
     public ScheduledFuture<?> scheduleOneTimeLobbyTask(Long lobbyId, Runnable task, int delaySeconds) {
         Runnable taskWrap = prepareTaskWrap(task, lobbyId);
         ScheduledFuture<?> future = taskScheduler.schedule(taskWrap, Instant.now().plusSeconds(delaySeconds));
-        log.info("Scheduled task for lobby {} (interval = {} sec)", lobbyId, delaySeconds);
+        log.info("Delayed task for lobby {} (delay = {} sec)", lobbyId, delaySeconds);
 
         return future;
     }
