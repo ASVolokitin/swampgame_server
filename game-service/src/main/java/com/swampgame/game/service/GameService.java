@@ -17,6 +17,7 @@ import com.swampgame.game.enums.CardRank;
 import com.swampgame.game.enums.CardSuit;
 import com.swampgame.game.enums.WsEventType;
 import com.swampgame.game.exception.LobbyCacheNotFoundByIdException;
+import com.swampgame.game.exception.UnableToGetBoostsByUserIdException;
 import com.swampgame.game.feign.IUserClient;
 import com.swampgame.game.model.enums.state_machine.room_state_machine.LobbyState;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Service
@@ -263,7 +265,7 @@ public class GameService {
         if (cache == null)
             throw new LobbyCacheNotFoundByIdException(lobbyId);
 
-        WsResponse response = new WsResponse<>();
+        WsResponse<ArrayList<LeaderboardResult>> response = new WsResponse<>();
         response.setEventType(WsEventType.GAME_FINISHED);
 
         ArrayList<LeaderboardResult> leaderboard = new ArrayList<>();
@@ -290,8 +292,7 @@ public class GameService {
             leaderboard.add(leaderboardResult);
         }
         cache.setLobbyState(LobbyState.LS_GAME_ENDED);
-        cache.setPlayers(new ArrayList<>());
-        lobbyCacheService.put(lobbyId, cache);
+        lobbyCacheService.remove(lobbyId);
 
         response.setPayload(leaderboard);
         Set<String> targetIds = sessionRegistry.getSessionsByLobbyId(lobbyId);
