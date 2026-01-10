@@ -1,7 +1,6 @@
 package com.swampgame.game.service;
 
 import com.swampgame.game.api.dto.request.ChooseCardRequest;
-import com.swampgame.game.api.dto.response.WsLobbyResponse;
 import com.swampgame.game.api.dto.response.WsLobbyUserResponse;
 import com.swampgame.game.component.LobbyTaskManager;
 import com.swampgame.game.component.WebSocketSessionRegistry;
