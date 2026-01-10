@@ -1,6 +1,7 @@
 package com.swampgame.game.service;
 
 import com.swampgame.game.api.dto.request.ChooseCardRequest;
+import com.swampgame.game.api.dto.response.WsLobbyResponse;
 import com.swampgame.game.api.dto.response.WsLobbyUserResponse;
 import com.swampgame.game.component.LobbyTaskManager;
 import com.swampgame.game.component.WebSocketSessionRegistry;
@@ -154,6 +155,14 @@ public class WSMessageProcessorService {
 
                         if (cache.getLobbyState() == LobbyState.LS_FIRST_FOLD_PROCESSED) {
                                 taskManager.stopLobbyTask(context.lobbyId());
+                                Set<String> lobbyTargetIds = sessionRegistry.getSessionsByLobbyId(cache.getLobbyId());
+                                WsLobbyResponse<String> wsResponse = new WsLobbyResponse<String>();
+                                wsResponse.setLobbyId(cache.getLobbyId());
+                                wsResponse.setEventType(WsEventType.GAME_FIRST_FOLD_PROCESSED);
+                                wsResponse.setPayload(String.format("Player %s folded cards first", cache
+                                                .getPlayerByUserId(cache.getFirstFoldedPlayerId()).getDisplayName()));
+                                senderService.sendPrivateMessageToTargetSet(lobbyTargetIds, wsResponse);
+
                                 gameService.scheduleAutoFoldCards(context.lobbyId());
                         }
                         if (cache.getFoldedPlayersAmount() == cache.getPlayers().size()) {
