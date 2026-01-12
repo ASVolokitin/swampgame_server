@@ -38,6 +38,8 @@ public class User {
     @NotNull
     String username;
 
+    String photoUrl = null;
+
     @Positive
     @NotNull
     Integer level;
@@ -55,12 +57,13 @@ public class User {
     @OneToMany(mappedBy = "addressee", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Friendship> receivedFriendRequests = new HashSet<>();
 
-    public User(Long telegramId, String username, Integer level, Integer xp, Long balance) {
+    public User(Long telegramId, String username, Integer level, Integer xp, Long balance, String photoUrl) {
         this.telegramId = telegramId;
         this.username = username;
         this.level = level;
         this.xp = xp;
         this.balance = balance;
+        this.photoUrl = photoUrl;
     }
 
     public UserDto toUserDto() {
@@ -70,7 +73,8 @@ public class User {
             this.username,
             this.level,
             this.xp,
-            this.balance
+            this.balance,
+            this.photoUrl
         );
 
         return userDto;

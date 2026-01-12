@@ -10,6 +10,8 @@ public record CreateUserRequest (
     @Min(value = 0)
     Long telegramId,
 
-    String username
+    String username,
+
+    String photoUrl
     
 ) implements Request {}    

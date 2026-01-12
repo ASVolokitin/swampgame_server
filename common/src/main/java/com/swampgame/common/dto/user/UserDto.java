@@ -14,4 +14,5 @@ public class UserDto {
     private Integer level;
     private Integer xp;
     private Long balance;
+    private String photoUrl;
 }

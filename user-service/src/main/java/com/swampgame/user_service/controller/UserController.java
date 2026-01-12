@@ -24,6 +24,7 @@ import com.swampgame.common.dto.user.request.UpdateUserBalanceRequest;
 import com.swampgame.user_service.dto.request.CreateUserRequest;
 import com.swampgame.user_service.dto.request.GetOrCreateByTgIdRequest;
 import com.swampgame.user_service.dto.request.PatchUserRequest;
+import com.swampgame.user_service.dto.request.SetPhotoRequest;
 import com.swampgame.user_service.model.User;
 import com.swampgame.user_service.service.UserService;
 
@@ -39,7 +40,7 @@ public class UserController {
 
     @GetMapping("/")
     public ResponseEntity<?> getAllUsers() {
-        return new ResponseEntity<>(userService.getAllUsers(), HttpStatus.OK);
+        return new ResponseEntity<>(userService.getAllUsers().stream().map(User::toUserDto).toList(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
@@ -112,6 +113,15 @@ public class UserController {
     @PostMapping("/increase_exp/")
     public ResponseEntity<?> addExp(@Valid @RequestBody IncreaseUserExpRequest request) {
         userService.increaseExp(request);
-        return new ResponseEntity<>(new Response(String.format("Experience of user (id = %d) was increased by %d", request.userId(), request.addedExp())), HttpStatus.OK);
+        return new ResponseEntity<>(new Response(String.format("Experience of user (id = %d) was increased by %d",
+                request.userId(), request.addedExp())), HttpStatus.OK);
     }
+
+    @PostMapping("/{id}/photo")
+    public ResponseEntity<?> postMethodName(@PathVariable Long id, @RequestBody SetPhotoRequest request) {
+        userService.setPhotoUrl(id, request.photoUrl());
+        return new ResponseEntity<>(new Response(String.format("Photo for user %d updated",
+                id)), HttpStatus.OK);
+    }
+
 }

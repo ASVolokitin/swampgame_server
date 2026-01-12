@@ -54,7 +54,8 @@ public class UserService {
                 request.username() == null ? "Stripizdrik" : request.username(),
                 1,
                 0,
-                0L);
+                0L,
+                request.photoUrl());
 
         user = userRepository.save(user);
 
@@ -134,12 +135,20 @@ public class UserService {
                     username == null ? "Stripizdrik" : username,
                     1,
                     0,
-                    0L);
+                    0L,
+                    null);
             return userRepository.save(user);
         } catch (DataIntegrityViolationException e) {
             return userRepository.findByTelegramId(telegramId)
                     .orElseThrow(() -> new IllegalStateException(
                             "User with telegramId " + telegramId + " was created concurrently but not found"));
         }
+    }
+
+    public void setPhotoUrl(Long userId, String photoUrl) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new IllegalStateException(
+                "User with id " + userId + " not found"));
+        user.setPhotoUrl(photoUrl);
+        userRepository.save(user);
     }
 }
