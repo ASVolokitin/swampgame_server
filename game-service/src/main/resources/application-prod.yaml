@@ -33,9 +33,10 @@ auth-service:
   name: auth-service
 
 hazelcast:
- config: classpath:hazelcast-client.yaml
- host: localhost 
- port: 5701
+  cluster-name: ${HAZELCAST_CLUSTERNAME:hazel_cluster}
+  host: ${HAZELCAST_HOST:hazelcast-1}
+  port: ${HAZELCAST_PORT:5107}
+  connection-timeout: 5000
 #  serialization:
 #     compact-serialization:
 #       enabled: false

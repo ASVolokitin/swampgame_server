@@ -1,70 +1,50 @@
 package com.swampgame.game.config;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
 import com.hazelcast.client.HazelcastClient;
 import com.hazelcast.client.config.ClientConfig;
 import com.hazelcast.core.HazelcastInstance;
 import com.swampgame.game.domain.model.Card;
 import com.swampgame.game.domain.model.LobbyCache;
 import com.swampgame.game.domain.model.Player;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 
 @Configuration
 public class HazelcastConfig {
 
+    @Value("${hazelcast.cluster-name}")
+    private String clusterName;
+
+    @Value("${hazelcast.host}")
+    private String host;
+
+    @Value("${hazelcast.port}")
+    private int port;
+
+    @Value("${hazelcast.connection-timeout}")
+    private int connectionTimeout;
+
     @Bean
-    @Profile("dev")
-    public ClientConfig devClientConfig() {
+    public ClientConfig hazelcastClientConfig() {
         ClientConfig clientConfig = new ClientConfig();
-        clientConfig.setClusterName("hazel_cluster");
+        clientConfig.setClusterName(clusterName);
         clientConfig.getNetworkConfig()
-                .addAddress("localhost" + ":5701")
-                .setConnectionTimeout(5000);
+                .addAddress(host + ":" + port)
+                .setConnectionTimeout(connectionTimeout);
+
         clientConfig.getSerializationConfig()
                 .getCompactSerializationConfig()
-                .addClass(LobbyCache.class);
-        clientConfig.getSerializationConfig()
-                .getCompactSerializationConfig()
-                .addClass(Player.class);
-        clientConfig.getSerializationConfig()
-                .getCompactSerializationConfig()
+                .addClass(LobbyCache.class)
+                .addClass(Player.class)
                 .addClass(Card.class);
+
         return clientConfig;
     }
 
     @Bean
-    @Profile("prod")
-    public ClientConfig prodClientConfig() {
-        ClientConfig clientConfig = new ClientConfig();
-        clientConfig.setClusterName("hazel_cluster");
-        clientConfig.getNetworkConfig()
-                .addAddress("hazelcast-1" + ":5701")
-                .setConnectionTimeout(5000);
-        clientConfig.getSerializationConfig()
-                .getCompactSerializationConfig()
-                .addClass(LobbyCache.class);
-        clientConfig.getSerializationConfig()
-                .getCompactSerializationConfig()
-                .addClass(Player.class);
-        clientConfig.getSerializationConfig()
-                .getCompactSerializationConfig()
-                .addClass(Card.class);
-        return clientConfig;
-    }
-
-    
-
-    @Bean
-    @Profile("dev")
-    public HazelcastInstance devHazelcastInstance() {
-        return HazelcastClient.newHazelcastClient(devClientConfig());
-    }
-
-    @Bean
-    @Profile("prod")
-    public HazelcastInstance prodHazelcastInstance() {
-        return HazelcastClient.newHazelcastClient(prodClientConfig());
-
+    public HazelcastInstance hazelcastInstance(ClientConfig clientConfig) {
+        return HazelcastClient.newHazelcastClient(clientConfig);
     }
 }
