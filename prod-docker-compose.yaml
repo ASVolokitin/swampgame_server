@@ -148,21 +148,21 @@ services:
         aliases:
           - hazelcast
 
-  management-center:
-    image: hazelcast/management-center:5.6
-    container_name: management-center
-    environment:
-      - MC_DEFAULT_CLUSTER=hazel_cluster
-      - MC_DEFAULT_CLUSTER_MEMBERS=hazelcast:5701
-      - HZ_NETWORK_PUBLICADDRESS=192.168.1.100:9595
-    ports:
-      - "9595:8080"
-    depends_on:
-      - hazelcast
-    volumes:
-      - hazel_mc:/data
-    networks:
-      - internal
+  # management-center:
+  #   image: hazelcast/management-center:5.6
+  #   container_name: management-center
+  #   environment:
+  #     - MC_DEFAULT_CLUSTER=hazel_cluster
+  #     - MC_DEFAULT_CLUSTER_MEMBERS=hazelcast:5701
+  #     - HZ_NETWORK_PUBLICADDRESS=192.168.1.100:9595
+  #   ports:
+  #     - "9595:8080"
+  #   depends_on:
+  #     - hazelcast
+  #   volumes:
+  #     - hazel_mc:/data
+  #   networks:
+  #     - internal
 
   users-db:
     image: postgres:16
