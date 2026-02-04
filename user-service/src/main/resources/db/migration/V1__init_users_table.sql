@@ -4,5 +4,6 @@ CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(100),
     level INTEGER CHECK (level > 0),
     xp INTEGER CHECK (xp >= 0),
-    balance BIGINT CHECK (balance >= 0)
+    balance BIGINT CHECK (balance >= 0),
+    photo_url VARCHAR (256)
 );
