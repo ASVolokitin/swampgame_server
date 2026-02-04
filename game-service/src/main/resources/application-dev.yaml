@@ -3,7 +3,7 @@ spring:
     name: game-service
   
   datasource:
-    url: jdbc:postgresql://localhost:${EXTERNAL_USERS_PORT}/${USERS_DB}
+    url: jdbc:postgresql://${DEV_USERS_HOST}:${EXTERNAL_USERS_PORT}/${USERS_DB}
     username: ${USERS_USER}
     password: ${USERS_PASSWORD}
     driver-class-name: org.postgresql.Driver
@@ -35,7 +35,7 @@ auth-service:
 hazelcast:
   cluster-name: ${HAZELCAST_CLUSTERNAME:hazel_cluster}
   host: ${HAZELCAST_HOST:localhost}
-  port: ${HAZELCAST_PORT:5107}
+  port: ${HAZELCAST_PORT:5701}
   connection-timeout: 5000
 #  serialization:
 #     compact-serialization:
