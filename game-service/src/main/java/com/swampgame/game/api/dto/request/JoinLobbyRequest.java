@@ -1,0 +1,16 @@
+package com.swampgame.game.api.dto.request;
+
+import jakarta.validation.constraints.NotNull;
+
+public record JoinLobbyRequest(
+
+    @NotNull
+    Long userId,
+
+    @NotNull
+    Long lobbyId,
+
+    String password
+) {
+    
+}

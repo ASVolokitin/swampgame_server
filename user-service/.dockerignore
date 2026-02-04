@@ -1,0 +1,3 @@
+user-db-data/
+target/*
+!target/*.jar

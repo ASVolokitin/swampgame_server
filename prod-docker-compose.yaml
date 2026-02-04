@@ -1,0 +1,190 @@
+networks:
+  internal:
+    driver: bridge
+
+services:
+  service-registry:
+    build:
+      context: ./service-registry
+      dockerfile: ../base.Dockerfile
+    container_name: service-registry
+    environment:
+      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
+    ports:
+      - "${SERVICE_REGISTRY_PORT}:${SERVICE_REGISTRY_PORT}"
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  gateway-service:
+    build:
+      context: ./gateway-service
+      dockerfile: ../base.Dockerfile
+    container_name: gateway-service
+    environment:
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_DISCOVERY_LOCATOR_ENABLED: "true"
+      JWT_SECRET: ${JWT_SECRET}
+      SPRING_PROFILES_ACTIVE: prod
+    networks:
+      - internal
+    ports:
+    - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    depends_on:
+      service-registry:
+        condition: service_healthy
+
+  game-service:
+    build:
+      context: ./game-service
+      dockerfile: ../base.Dockerfile
+    container_name: game-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JWT_SECRET: ${JWT_SECRET}
+      USERS_DB: ${USERS_DB}
+      USERS_PORT: ${USERS_PORT}
+      USERS_HOST: ${USERS_HOST}
+      USERS_USER: ${USERS_USER}
+      USERS_PASSWORD: ${USERS_PASSWORD}
+      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
+    networks:
+      - internal
+    depends_on:
+      service-registry:
+        condition: service_healthy
+      gateway-service:
+        condition: service_healthy
+
+  user-service:
+    build:
+      context: ./user-service
+      dockerfile: ../base.Dockerfile
+    container_name: user-service
+    networks:
+      - internal
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JWT_SECRET: ${JWT_SECRET}
+      USERS_DB: ${USERS_DB}
+      USERS_PORT: ${USERS_PORT}
+      USERS_HOST: ${USERS_HOST}
+      USERS_USER: ${USERS_USER}
+      USERS_PASSWORD: ${USERS_PASSWORD}
+    depends_on:
+      service-registry:
+        condition: service_healthy
+      gateway-service:
+        condition: service_healthy
+
+  shop-service:
+    build:
+      context: ./shop-service
+      dockerfile: ../base.Dockerfile
+    container_name: shop-service
+    networks:
+      - internal
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JWT_SECRET: ${JWT_SECRET}
+      USERS_DB: ${USERS_DB}
+      USERS_PORT: ${USERS_PORT}
+      USERS_HOST: ${USERS_HOST}
+      USERS_USER: ${USERS_USER}
+      USERS_PASSWORD: ${USERS_PASSWORD}
+    depends_on:
+      service-registry:
+        condition: service_healthy
+      gateway-service:
+        condition: service_healthy
+
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: ../base.Dockerfile
+    container_name: auth-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JWT_SECRET: ${JWT_SECRET}
+      USERS_DB: ${USERS_DB}
+      USERS_PORT: ${USERS_PORT}
+      USERS_HOST: ${USERS_HOST}
+      USERS_USER: ${USERS_USER}
+      USERS_PASSWORD: ${USERS_PASSWORD}
+      SERVICE_REGISTRY_PORT: ${SERVICE_REGISTRY_PORT}
+    networks:
+      - internal
+    depends_on:
+      service-registry:
+        condition: service_healthy
+      gateway-service:
+        condition: service_healthy
+
+
+  hazelcast:
+    image: hazelcast/hazelcast:5.3
+    container_name: hazelcast-1
+    ports:
+      - "5701:5701"
+    environment:
+      - HZ_CLUSTERNAME=hazel_cluster
+      - HZ_NETWORK_PUBLICADDRESS=localhost:5701
+
+    volumes:
+      - ./hazelcast.xml:/opt/hazelcast/hazelcast.xml:ro
+    networks:
+      internal:
+        aliases:
+          - hazelcast
+
+  management-center:
+    image: hazelcast/management-center:5.6
+    container_name: management-center
+    environment:
+      - MC_DEFAULT_CLUSTER=hazel_cluster
+      - MC_DEFAULT_CLUSTER_MEMBERS=hazelcast:5701
+      - HZ_NETWORK_PUBLICADDRESS=192.168.1.100:9595
+    ports:
+      - "9595:8080"
+    depends_on:
+      - hazelcast
+    volumes:
+      - hazel_mc:/data
+    networks:
+      - internal
+
+  users-db:
+    image: postgres:16
+    container_name: users-db
+    environment:
+      POSTGRES_DB: ${USERS_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
+    ports:
+      - "${EXTERNAL_USERS_PORT}:${USERS_PORT}"
+    volumes:
+      - user_db_data:/var/lib/postgresql/data
+
+# networks:
+#   data-network:
+#     driver: bridge
+
+volumes:
+  user_db_data:
+  hazel_mc:

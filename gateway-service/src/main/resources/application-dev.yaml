@@ -1,0 +1,100 @@
+spring:
+  application:
+    name: gateway-service
+
+  main:
+    web-application-type: reactive
+
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins:
+              - "https://swamp.lavrentious.ru"
+              - "http://localhost:5173"
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+              - PATCH
+            allowed-headers:
+              - "*"
+            allow-credentials: true
+            max-age: 3600
+      server:
+        webflux:
+          routes:
+            - id: lobbies-route
+              uri: lb://game-service
+              predicates:
+                - Path=/lobbies/**
+              filters:
+                - RewritePath=/lobbies/(?<segment>.*), /api/lobbies/${segment}
+                - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
+            - id: games-route
+              uri: lb://game-service
+              predicates:
+                - Path=/games/**
+              filters:
+                - RewritePath=/games/(?<segment>.*), /api/games/${segment}
+                - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
+            - id: me-route
+              uri: lb://game-service
+              predicates:
+                - Path=/me/**
+              filters:
+                - RewritePath=/me/(?<segment>.*), /api/me/${segment}
+                - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
+            - id: users-route
+              uri: lb://user-service
+              predicates:
+                - Path=/users/**
+              filters:
+                - RewritePath=/users/(?<segment>.*), /api/users/${segment}
+                - AddResponseHeader=X-Test-Route, users
+                - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
+            - id: shop-route
+              uri: lb://shop-service
+              predicates:
+                - Path=/shop/**
+              filters:
+                - RewritePath=/shop/(?<segment>.*), /api/shop/${segment}
+                - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
+            - id: auth-route
+              uri: lb://auth-service
+              predicates:
+                - Path=/auth/**
+              filters:
+                - RewritePath=/auth/(?<segment>.*), /api/auth/${segment}
+                - AddResponseHeader=X-Powered-By, Swampserver Gateway Service
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+    # gateway:
+    #   access: "read_write"
+
+logging:
+  level:
+    org.springframework: INFO
+    # reactor.netty.http.client: DEBUG
+    # org.springframework.web.reactive.function.client.ExchangeFunctions: DEBUG
+    
+server:
+    port: 8080
+
